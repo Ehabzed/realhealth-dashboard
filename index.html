@@ -722,7 +722,7 @@
 
     <div class="col-12">
       <div class="card">
-        <h2>Meal Rotation <span class="reviewed-tag">Diversity plan, updated 24 Aug</span></h2>
+        <h2>Meals <span class="reviewed-tag">How you eat in Melbourne</span></h2>
         <div id="curMeals"></div>
       </div>
     </div>
@@ -777,7 +777,7 @@
           <h2>Day 1 · Push <span class="tag">chest · shoulders · tris · legs (maint)</span></h2>
           <div class="day-summary">Big presses with the boys, then <b>solo stay-back</b> for lateral delts, tris, and neck.</div>
 
-          <div class="day-section-label">With friends</div>
+          <div class="day-section-label">Main lifts</div>
           <div class="ex-group-header shared">Shared Compounds</div>
           <div class="ex-list shared">
             <div class="ex-item">
@@ -810,7 +810,7 @@
             </div>
           </div>
 
-          <div class="day-section-label" style="margin-top:20px">Stay-back · solo</div>
+          <div class="day-section-label" style="margin-top:20px">Finishers</div>
           <div class="ex-group-header solo">Priority Work</div>
           <div class="ex-list solo">
             <div class="ex-item">
@@ -847,7 +847,7 @@
           <h2>Day 2 · Pull <span class="tag">back · rear delts · biceps · abs</span></h2>
           <div class="day-summary">Heavy pulls with the boys, then <b>solo stay-back</b> for rear delts and abs.</div>
 
-          <div class="day-section-label">With friends</div>
+          <div class="day-section-label">Main lifts</div>
           <div class="ex-group-header shared">Shared Compounds</div>
           <div class="ex-list shared">
             <div class="ex-item">
@@ -880,7 +880,7 @@
             </div>
           </div>
 
-          <div class="day-section-label" style="margin-top:20px">Stay-back · solo</div>
+          <div class="day-section-label" style="margin-top:20px">Finishers</div>
           <div class="ex-group-header solo">Priority Work</div>
           <div class="ex-list solo">
             <div class="ex-item">
@@ -924,7 +924,7 @@
           <h2>Day 3 · Hybrid <span class="tag">shoulders · arms · posterior · abs · neck</span></h2>
           <div class="day-summary">Posterior chain + arms with the boys, then <b>solo stay-back</b> hitting shoulders + neck again for the week.</div>
 
-          <div class="day-section-label">With friends</div>
+          <div class="day-section-label">Main lifts</div>
           <div class="ex-group-header shared">Shared Compounds</div>
           <div class="ex-list shared">
             <div class="ex-item">
@@ -950,7 +950,7 @@
             </div>
           </div>
 
-          <div class="day-section-label" style="margin-top:20px">Stay-back · solo</div>
+          <div class="day-section-label" style="margin-top:20px">Finishers</div>
           <div class="ex-group-header solo">Priority Work</div>
           <div class="ex-list solo">
             <div class="ex-item">
@@ -1107,12 +1107,10 @@ const CONFIG = {
   microTargets: { VitC:90, VitA:900, VitD:15, B12:2.4, Folate:400, Iron:8, Calcium:1000, Magnesium:400, Potassium:3500, Zinc:11, Omega3:1.1 },
   avoidFoods: [
     'Refined sugar (Candida)',
-    'White bread / pastries',
-    'Alcohol',
-    'High-oxalate greens (spinach, excess)',
-    'Excess dairy on berberine days'
+    'Alcohol (until the liver recheck)',
+    'High-oxalate greens in excess (spinach)'
   ],
-  avoidNote: 'Standing reminder tied to your Candida/Bacteroides overgrowth and Oxalobacter-below-detection result. Not a hard ban. Minimise, don\u2019t obsess.',
+  avoidNote: 'Until the January gut test: Candida was high in February, so keep sugar low. No alcohol until the GP liver recheck on 21 to 23 Dec. Not a hard ban: minimise, don\u2019t obsess.',
   staleAfterHours: 48,
   refreshMs: 30000
 };
@@ -1448,6 +1446,15 @@ function applyCurated(rows) {
   }).join(''));
   if (S['programme_notes'] && S['programme_notes'][0]) curSetText('curProgramme', S['programme_notes'][0]['Detail']);
   if (S['recovery_rules'] && S['recovery_rules'][0]) curSetText('curRecovery', S['recovery_rules'][0]['Detail']);
+  // A card whose section was removed from the plan hides instead of showing an empty box (10 Dec 2026,
+  // Ehab: "Only keep things relevant there").
+  ['curEffects', 'curProgramme'].forEach(function (id) {
+    const el = document.getElementById(id); if (!el) return;
+    const card = el.closest('.card'); if (!card) return;
+    const has = id === 'curEffects' ? (S['expected_effects'] || []).length : (S['programme_notes'] || []).length;
+    const box = card.parentElement && card.parentElement.children.length === 1 && /\bcol-/.test(card.parentElement.className) ? card.parentElement : card;
+    box.style.display = has ? '' : 'none';
+  });
 
   // ---- training: day sessions with shared/solo exercise split ----
   // Group encodes both which day (1/2/3) and which sub-block (shared/solo),
@@ -1479,12 +1486,12 @@ function applyCurated(rows) {
       let html = '<h2>' + esc(r['Title']) + (r['Detail'] ? ' <span class="tag">' + esc(r['Detail']) + '</span>' : '') + '</h2>';
       if (summaryRow) html += '<div class="day-summary">' + esc(summaryRow['Detail']) + '</div>';
       if (shared.length) {
-        html += '<div class="day-section-label">With friends</div>'
+        html += '<div class="day-section-label">Main lifts</div>'
           + '<div class="ex-group-header shared">Shared Compounds</div>'
           + '<div class="ex-list shared">' + shared.map(exItem).join('') + '</div>';
       }
       if (solo.length) {
-        html += '<div class="day-section-label" style="margin-top:20px">Stay-back \u00b7 solo</div>'
+        html += '<div class="day-section-label" style="margin-top:20px">Finishers</div>'
           + '<div class="ex-group-header solo">Priority Work</div>'
           + '<div class="ex-list solo">' + solo.map(exItem).join('') + '</div>';
       }
