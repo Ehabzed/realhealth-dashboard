@@ -210,6 +210,12 @@
 
   .stack-block { background: var(--glass); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--line-soft); }
   .stack-block:last-child { margin-bottom: 0; }
+  .stack-opt > summary { cursor: pointer; list-style: none; margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+  .stack-opt > summary::-webkit-details-marker { display: none; }
+  .stack-opt > summary .opt-n { margin-left: auto; color: var(--ink-3); font-weight: 500; }
+  .stack-opt > summary::after { content: '\25B8'; color: var(--ink-3); transition: transform .15s; }
+  .stack-opt[open] > summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); }
+  .stack-opt[open] > summary::after { transform: rotate(90deg); }
   .stack-time { font-family: var(--mono); font-size: 12px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); }
   .stack-time::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
   .stack-item { display: grid; grid-template-columns: 160px 1fr; gap: 12px; padding: 6px 0; font-size: 12.5px; align-items: baseline; }
@@ -1415,11 +1421,17 @@ function applyCurated(rows) {
     // Groups keep their sheet order; Order only sorts rows inside a group.
     // (An Order of 0 in any group used to pull that whole group to the top.)
     const first = function (g) { return Math.min.apply(null, groups[g].map(function (r) { return r.__i == null ? Infinity : r.__i; })); };
-    order.sort(function (a, b) { return first(a) - first(b); });
-    return order.map(function (g) {
-      return '<div class="stack-block"><div class="stack-time">' + esc(g) + '</div>' + groups[g].map(function (r) {
+    // A group named "Optional ..." (his "Optional looks": hair, skin, grooming) goes last and starts
+    // folded, so the supplements are the main thing (14 Dec 2026, Ehab: "Make Optional Looks be
+    // collapsible so that my supplements are the main thing"). A tap on its heading opens it.
+    const opt = function (g) { return /^\s*optional\b/i.test(g) ? 1 : 0; };
+    order.sort(function (a, b) { return opt(a) - opt(b) || first(a) - first(b); });
+    const rowsOf = function (g) { return groups[g].map(function (r) {
         return '<div class="stack-item"><div class="si-name">' + esc(r['Title']) + '</div>' + (withDesc && r['Detail'] ? '<div class="si-desc">' + esc(r['Detail']) + '</div>' : '') + '</div>';
-      }).join('') + '</div>';
+      }).join(''); };
+    return order.map(function (g) {
+      if (opt(g)) return '<details class="stack-block stack-opt"><summary class="stack-time">' + esc(g) + '<span class="opt-n">' + groups[g].length + '</span></summary>' + rowsOf(g) + '</details>';
+      return '<div class="stack-block"><div class="stack-time">' + esc(g) + '</div>' + rowsOf(g) + '</div>';
     }).join('');
   }
   if (S['meal'])  setHTML('curMeals', blocks(S['meal'], false));
