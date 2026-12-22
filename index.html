@@ -472,6 +472,9 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     .rs-chart { gap: 3px; } .rs-chart .dl { font-size: 8px; }
     .hm-row .r { min-width: 0; }
   }
+  /* dark: the blue card carries small white text, so it uses the app's deeper fill (white on it is 5:1) */
+  :root[data-theme="dark"] .focus-card { background: #1673B5; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .focus-card { background: #1673B5; } }
 </style>
 </head>
 <body>
