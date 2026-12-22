@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+/* 22 Dec 2026: inside the health app's Plan tab this page follows the app's light/dark choice. The app passes ?th=dark
+   (or light) in the address and posts {type:'rh-theme', theme} when the button is tapped. With neither, the phone decides, as before. */
+(function(){var t=null;try{t=new URLSearchParams(location.search).get('th');}catch(e){}
+function set(x){document.documentElement.setAttribute('data-theme',x);}
+if(t==='dark'||t==='light')set(t);
+window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-theme'&&(d.theme==='dark'||d.theme==='light')&&e.source===window.parent)set(d.theme);});})();
+</script>
 <title>RealHealth · Command Center</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,53 +59,53 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-    --blue-deep: #0A1420;
-    --blue-deep-2: #182739;
-    --gold: #1E8FD8;
-    --gold-soft: #1394D2;
-    --cream: rgba(30,143,216,0.16);
+    --blue-deep: #0F1926;
+    --blue-deep-2: #1D2C41;
+    --gold: #2B8FD6;
+    --gold-soft: #1F86CC;
+    --cream: rgba(58,166,234,0.16);
     --ink: #EAF1F8;
-    --ink-2: #A3B3C7;
-    --ink-3: #6B7E96;
-    --line: #1F2F43;
-    --line-soft: #1B2B3E;
-    --card: #111D2C;
-    --card-hover: #182739;
-    --glass: #182739;
-    --track: #1D2D41;
+    --ink-2: #AFBED0;
+    --ink-3: #8FA3BB;
+    --line: #243650;
+    --line-soft: #1F3047;
+    --card: #162233;
+    --card-hover: #1D2C41;
+    --glass: #1D2C41;
+    --track: #243650;
     --shadow: none;
-    --green: #34C98B;
-    --green-soft: rgba(52,201,139,0.15);
+    --green: #3ED08F;
+    --green-soft: rgba(62,208,143,0.15);
     --amber: #F2B441;
     --amber-soft: rgba(242,180,65,0.14);
-    --red: #FF6B75;
-    --red-soft: rgba(255,107,117,0.16);
+    --red: #FF7882;
+    --red-soft: rgba(255,120,130,0.14);
     --logo-filter: none;
     color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --blue-deep: #0A1420;
-    --blue-deep-2: #182739;
-    --gold: #1E8FD8;
-    --gold-soft: #1394D2;
-    --cream: rgba(30,143,216,0.16);
+    --blue-deep: #0F1926;
+    --blue-deep-2: #1D2C41;
+    --gold: #2B8FD6;
+    --gold-soft: #1F86CC;
+    --cream: rgba(58,166,234,0.16);
     --ink: #EAF1F8;
-    --ink-2: #A3B3C7;
-    --ink-3: #6B7E96;
-    --line: #1F2F43;
-    --line-soft: #1B2B3E;
-    --card: #111D2C;
-    --card-hover: #182739;
-    --glass: #182739;
-    --track: #1D2D41;
+    --ink-2: #AFBED0;
+    --ink-3: #8FA3BB;
+    --line: #243650;
+    --line-soft: #1F3047;
+    --card: #162233;
+    --card-hover: #1D2C41;
+    --glass: #1D2C41;
+    --track: #243650;
     --shadow: none;
-    --green: #34C98B;
-    --green-soft: rgba(52,201,139,0.15);
+    --green: #3ED08F;
+    --green-soft: rgba(62,208,143,0.15);
     --amber: #F2B441;
     --amber-soft: rgba(242,180,65,0.14);
-    --red: #FF6B75;
-    --red-soft: rgba(255,107,117,0.16);
+    --red: #FF7882;
+    --red-soft: rgba(255,120,130,0.14);
     --logo-filter: none;
     color-scheme: dark;
   }
