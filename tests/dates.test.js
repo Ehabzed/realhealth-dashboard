@@ -11,7 +11,7 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   ok(f + ': 2026-12-24 reads Thu 24 Dec, tooltips 24 Dec, anything else passes through', h.niceDate('2026-12-24') === 'Thu 24 Dec' && h.niceDate('2027-01-01') === 'Fri 1 Jan' && h.dayMon('2026-12-24') === '24 Dec' && h.niceDate('') === '' && h.niceDate(undefined) === '' && h.niceDate('today') === 'today');
   ok(f + ': the crash-risk chip says 10:30pm', html.includes("'Sleep by 10:30pm'") && !html.includes("'Sleep by 10:30'"));
   ok(f + ': the checked stamp is 12-hour', /const timeStr = t12\(now\.getHours\(\)/.test(html) && !/toLocaleTimeString/.test(html));
-  const raw = [/textContent = latest\['Date'\]/, /'last: ' \+ \(latest\['Date'\]/, /setText\('dr-(worst|best)', rec\[\w+\]\['Date'\]/, /s-date">' \+ r\['Date'\]/, /r\['Meal'\] \+ ' ' \+ r\['Time'\]/, /withWeight\[0\]\['Date'\] \+ '\)'/, /title="' \+ r\['Date'\]/, /esc\(String\(a\['Date'\]\)\)/, /<span>' \+ c\['Date'\]/, /data ' \+ latestDate/, /' ' \+ t : ''/];
+  const raw = [/textContent = latest\['Date'\]/, /'last: ' \+ \(latest\['Date'\]/, /setText\('dr-(worst|best)', rec\[\w+\]\['Date'\]/, /s-date">' \+ r\['Date'\]/, /r\['Meal'\] \+ ' ' \+ r\['Time'\]/, /withWeight\[0\]\['Date'\] \+ '\)'/, /title="' \+ r\['Date'\]/, /esc\(String\(a\['Date'\]\)\)/, /<span>' \+ c\['Date'\]/, /data ' \+ latestDate/, /' ' \+ t : ''/, /title="' \+ d \+ \(lv/];
   ok(f + ': no raw date or 24-hour time is printed', raw.every(r => !r.test(html)));
 }
 console.log('\nALL PASSED (' + n + ')');
