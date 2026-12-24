@@ -14,4 +14,21 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   const raw = [/textContent = latest\['Date'\]/, /'last: ' \+ \(latest\['Date'\]/, /setText\('dr-(worst|best)', rec\[\w+\]\['Date'\]/, /s-date">' \+ r\['Date'\]/, /r\['Meal'\] \+ ' ' \+ r\['Time'\]/, /withWeight\[0\]\['Date'\] \+ '\)'/, /title="' \+ r\['Date'\]/, /esc\(String\(a\['Date'\]\)\)/, /<span>' \+ c\['Date'\]/, /data ' \+ latestDate/, /' ' \+ t : ''/, /title="' \+ d \+ \(lv/];
   ok(f + ': no raw date or 24-hour time is printed', raw.every(r => !r.test(html)));
 }
+// 25 Dec 2026: workout rows are UTC; the Session Log shows them in the reader's time zone (fault dashboard-workout-times-in-utc)
+for (const f of ['multi.html', 'index.html']) {
+  const html = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const src = /^function workoutLocal\(r\) \{.*$/m.exec(html)[0];
+  const at = tz => { process.env.TZ = tz; return new Function(src + 'return workoutLocal;')(); };
+  let w = at('Asia/Ho_Chi_Minh')({ Date: '2026-10-30', Time: '3:49' });
+  ok(f + ': a 3:49 UTC row reads 10:49 on 30 Oct in Da Nang', w.date === '2026-10-30' && w.time === '10:49');
+  w = at('Asia/Ho_Chi_Minh')({ Date: '2026-11-17', Time: '19:32' });
+  ok(f + ': a late UTC row lands on the next local day', w.date === '2026-11-18' && w.time === '2:32');
+  w = at('Australia/Melbourne')({ Date: '2026-12-23', Time: '22:30' });
+  ok(f + ': Melbourne summer time is 11 hours on', w.date === '2026-12-24' && w.time === '9:30');
+  w = at('Europe/Berlin')({ Date: '2026-12-23', Time: '10:35' });
+  ok(f + ': Berlin winter is 1 hour on', w.date === '2026-12-23' && w.time === '11:35');
+  const odd = at('Australia/Melbourne')({ Date: 'yesterday', Time: '' });
+  ok(f + ': a row with no clock time passes through untouched', odd.date === 'yesterday' && odd.time === '');
+  ok(f + ': the Session Log prints the local date and time', /const L = workoutLocal\(r\);/.test(html) && /niceDate\(L\.date\)/.test(html) && /t12\(L\.time\)/.test(html) && !/s-date">' \+ niceDate\(r\['Date'\]\)/.test(html));
+}
 console.log('\nALL PASSED (' + n + ')');

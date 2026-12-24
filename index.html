@@ -1226,6 +1226,10 @@ function fetchAllData() {
 function t12(v) { return String(v == null ? '' : v).replace(/(^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?!\d|:|\s*[ap]\.?m)/gi, function (_, p, h, m) { h = +h; return p + (h % 12 || 12) + ':' + m + (h < 12 ? 'am' : 'pm'); }); }
 function dayMon(v) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v == null ? '' : v)); return m ? +m[3] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1] : String(v == null ? '' : v); }
 function niceDate(v) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v == null ? '' : v)); return m ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ' ' + dayMon(v) : String(v == null ? '' : v); }
+/* Workout rows are saved in UTC (the sheet script splits WHOOP's UTC start). Shown in the reader's own time zone,
+   the same way the week tiles already count them (25 Dec 2026: a 10:49am Da Nang session read 3:49am).
+   A demo page whose sample rows are already local sets window.WORKOUTS_ARE_LOCAL. */
+function workoutLocal(r) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(r && r['Date'] || '')), t = /^(\d{1,2}):(\d\d)/.exec(String(r && r['Time'] || '').trim()); if (!m || !t || (typeof window !== 'undefined' && window.WORKOUTS_ARE_LOCAL)) return { date: r ? r['Date'] : '', time: r ? r['Time'] : '' }; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +t[1], +t[2])), p = function (n) { return String(n).padStart(2, '0'); }; return { date: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), time: d.getHours() + ':' + p(d.getMinutes()) }; }
 function setText(id, text) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -2195,7 +2199,8 @@ function renderSessions() {
   const rows = cache.workouts.slice(0,8);
   if (!rows.length) { container.innerHTML = '<div class="note">No sessions logged yet.</div>'; return; }
   container.innerHTML = rows.map(r => {
-    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']).replace(/ /g, '&nbsp;') + '&nbsp;· ' + t12(r['Time']) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
+    const L = workoutLocal(r);
+    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(L.date).replace(/ /g, '&nbsp;') + '&nbsp;· ' + t12(L.time) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
   }).join('');
 }
 
