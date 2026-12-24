@@ -72,14 +72,14 @@
      WHY THIS USES JSONP AND NOT fetch()
      The previous version used fetch(..., {mode:'no-cors'}). In no-cors
      mode the browser refuses to expose the response to JavaScript at
-     all — the promise resolves as soon as the request is *sent*, not
+     all, the promise resolves as soon as the request is *sent*, not
      when it is *saved*. That meant this page showed a green "Logged"
      tick even when the server returned 404, 503, or rejected the write
      outright. Meals genuinely vanished with a success screen showing.
 
      A JSONP <script> load can actually read the server's answer, and
      it's the same mechanism the dashboard already uses successfully to
-     read data — proven working, rather than a second unproven path.
+     read data, proven working, rather than a second unproven path.
      Success is now shown ONLY when Apps Script confirms the row was
      written.
      ================================================================ */
@@ -155,7 +155,7 @@
     show('loading');
     const sub = document.getElementById('loadSub');
     sub.textContent = 'Sending to your dashboard';
-    const slow = setTimeout(function () { sub.textContent = 'Waking the server up. The first sync after a quiet spell can take 15\u201320 seconds.'; }, 6000);
+    const slow = setTimeout(function () { sub.textContent = 'Waking the server up. The first sync after a quiet spell can take 15 to 20 seconds.'; }, 6000);
     // Apps Script can take 15s+ to wake, and it keeps writing after we stop
     // waiting (that was the "failed, but it logged anyway" bug: this page gave
     // up at 12s). Wait 25s, and with entry ids retry quietly up to twice.

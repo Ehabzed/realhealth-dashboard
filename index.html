@@ -485,10 +485,10 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
   <div class="brand">
     <img src="data:image/png;base64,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" alt="RealHealth">
     <div class="brand-divider"></div>
-    <div class="brand-user">Command Center · <b id="userName">—</b></div>
+    <div class="brand-user">Command Center · <b id="userName">-</b></div>
   </div>
   <div class="top-meta">
-    <div class="now" id="weekOf">Week of —</div>
+    <div class="now" id="weekOf">Week of ...</div>
     <div>Live data auto-updates · curated sections reviewed weekly</div>
     <div class="sync-stamp" id="syncStamp">Syncing…</div>
   </div>
@@ -513,12 +513,12 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
 <!-- ============ THIS WEEK ============ -->
 <div class="panel active" data-panel="week">
   <div class="vitals-ribbon" id="vitalsRibbon">
-    <div class="vital-tile" id="tile-recovery"><div class="v-label"><span>Recovery</span><span data-src="recovery" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-recovery">—</div><div class="v-sub" id="sub-recovery">loading</div><svg class="spark" id="spark-recovery"></svg></div>
-    <div class="vital-tile tap" id="tile-sleep" role="button" tabindex="0" aria-label="Sleep: open last night" onclick="jumpTo('perf', 'lastNightCard')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); jumpTo('perf', 'lastNightCard'); }"><div class="v-label"><span>Sleep</span><span class="tap-hint">last night ›</span></div><div class="v-val" id="val-sleep">—</div><div class="v-sub" id="sub-sleep">loading</div><svg class="spark" id="spark-sleep"></svg></div>
-    <div class="vital-tile" id="tile-strain"><div class="v-label"><span>Strain</span><span data-src="cycles" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-strain">—</div><div class="v-sub" id="sub-strain">loading</div><svg class="spark" id="spark-strain"></svg></div>
-    <div class="vital-tile" id="tile-hrv"><div class="v-label"><span>HRV</span></div><div class="v-val" id="val-hrv">—</div><div class="v-sub" id="sub-hrv">loading</div><svg class="spark" id="spark-hrv"></svg></div>
-    <div class="vital-tile" id="tile-steps"><div class="v-label"><span>Steps</span><span data-src="steps" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-steps">—</div><div class="v-sub" id="sub-steps">loading</div><svg class="spark" id="spark-steps"></svg></div>
-    <div class="vital-tile" id="tile-weight"><div class="v-label"><span>Weight</span></div><div class="v-val" id="val-weight">—</div><div class="v-sub" id="sub-weight">no weigh-in yet</div></div>
+    <div class="vital-tile" id="tile-recovery"><div class="v-label"><span>Recovery</span><span data-src="recovery" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-recovery">-</div><div class="v-sub" id="sub-recovery">loading</div><svg class="spark" id="spark-recovery"></svg></div>
+    <div class="vital-tile tap" id="tile-sleep" role="button" tabindex="0" aria-label="Sleep: open last night" onclick="jumpTo('perf', 'lastNightCard')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); jumpTo('perf', 'lastNightCard'); }"><div class="v-label"><span>Sleep</span><span class="tap-hint">last night ›</span></div><div class="v-val" id="val-sleep">-</div><div class="v-sub" id="sub-sleep">loading</div><svg class="spark" id="spark-sleep"></svg></div>
+    <div class="vital-tile" id="tile-strain"><div class="v-label"><span>Strain</span><span data-src="cycles" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-strain">-</div><div class="v-sub" id="sub-strain">loading</div><svg class="spark" id="spark-strain"></svg></div>
+    <div class="vital-tile" id="tile-hrv"><div class="v-label"><span>HRV</span></div><div class="v-val" id="val-hrv">-</div><div class="v-sub" id="sub-hrv">loading</div><svg class="spark" id="spark-hrv"></svg></div>
+    <div class="vital-tile" id="tile-steps"><div class="v-label"><span>Steps</span><span data-src="steps" class="live-tag" style="margin:0;padding:1px 5px;font-size:8px">LIVE</span></div><div class="v-val" id="val-steps">-</div><div class="v-sub" id="sub-steps">loading</div><svg class="spark" id="spark-steps"></svg></div>
+    <div class="vital-tile" id="tile-weight"><div class="v-label"><span>Weight</span></div><div class="v-val" id="val-weight">-</div><div class="v-sub" id="sub-weight">no weigh-in yet</div></div>
   </div>
 
   <div class="grid">
@@ -538,7 +538,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
         <h2>Readiness <span data-src="recovery" class="live-tag">● LIVE</span></h2>
         <div class="readiness-wrap">
           <div class="readiness-ring" id="readinessRing">
-            <div class="readiness-inner"><div class="n" id="readinessNum">—</div><div class="l">%</div></div>
+            <div class="readiness-inner"><div class="n" id="readinessNum">-</div><div class="l">%</div></div>
           </div>
           <div class="readiness-detail" style="flex:1">
             <div style="margin-bottom:12px"><div class="label">This week</div><div class="val" id="readiness7d">loading</div></div>
@@ -618,8 +618,8 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
   <div class="grid">
     <div class="col-7" id="lastNightCard">
       <div class="card">
-        <h2>Last Night <span class="tag" id="lnDate">—</span></h2>
-        <div class="ln-top"><div><div class="ln-big" id="lnAsleep">—</div><div class="ln-sub" id="lnSub">waiting for sleep data</div></div><div class="ln-perf"><div class="n" id="lnPerf">—</div><div class="l">sleep<br>performance</div></div></div>
+        <h2>Last Night <span class="tag" id="lnDate">-</span></h2>
+        <div class="ln-top"><div><div class="ln-big" id="lnAsleep">-</div><div class="ln-sub" id="lnSub">waiting for sleep data</div></div><div class="ln-perf"><div class="n" id="lnPerf">-</div><div class="l">sleep<br>performance</div></div></div>
         <div class="stage-bar" id="lnBar"></div>
         <div class="stage-rows" id="lnRows"></div>
         <div class="note" id="lnRead" style="margin-top:12px" hidden></div>
@@ -634,7 +634,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     </div>
     <div class="col-12">
       <div class="card">
-        <h2>Recovery &amp; Strain · 14 Days <span class="tag">bar = recovery · dot = strain, 0–21</span></h2>
+        <h2>Recovery &amp; Strain · 14 Days <span class="tag">bar = recovery · dot = strain, 0 to 21</span></h2>
         <div class="rs-chart" id="rsChart"></div>
       </div>
     </div>
@@ -642,23 +642,23 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
       <div class="card">
         <h2>WHOOP · 14-Day Averages <span data-src="recovery" class="live-tag">● LIVE</span></h2>
         <div class="perf-grid" id="perfGrid">
-          <div class="perf-metric"><div class="pm-label">Recovery</div><div class="pm-val" id="perf-recovery">—</div><div class="pm-sub" id="perf-recovery-sub">loading</div><div class="bar"><span id="perf-recovery-bar" style="width:0%;background:var(--gold)"></span></div></div>
-          <div class="perf-metric"><div class="pm-label">HRV</div><div class="pm-val" id="perf-hrv">—</div><div class="pm-sub" id="perf-hrv-sub">loading</div><div class="bar"><span id="perf-hrv-bar" style="width:0%;background:var(--gold)"></span></div></div>
-          <div class="perf-metric"><div class="pm-label">RHR</div><div class="pm-val" id="perf-rhr">—</div><div class="pm-sub" id="perf-rhr-sub">loading</div><div class="bar"><span id="perf-rhr-bar" style="width:0%;background:var(--gold)"></span></div></div>
-          <div class="perf-metric"><div class="pm-label">Sleep Perf</div><div class="pm-val" id="perf-sleepperf">—</div><div class="pm-sub" id="perf-sleepperf-sub">loading</div><div class="bar"><span id="perf-sleepperf-bar" style="width:0%;background:var(--green)"></span></div></div>
-          <div class="perf-metric"><div class="pm-label">Sleep Consistency</div><div class="pm-val" id="perf-consistency">—</div><div class="pm-sub" id="perf-consistency-sub">loading</div><div class="bar"><span id="perf-consistency-bar" style="width:0%;background:var(--gold)"></span></div></div>
-          <div class="perf-metric"><div class="pm-label">Avg Day Strain</div><div class="pm-val" id="perf-strain">—</div><div class="pm-sub" id="perf-strain-sub">loading</div><div class="bar"><span id="perf-strain-bar" style="width:0%;background:var(--blue-mid)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">Recovery</div><div class="pm-val" id="perf-recovery">-</div><div class="pm-sub" id="perf-recovery-sub">loading</div><div class="bar"><span id="perf-recovery-bar" style="width:0%;background:var(--gold)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">HRV</div><div class="pm-val" id="perf-hrv">-</div><div class="pm-sub" id="perf-hrv-sub">loading</div><div class="bar"><span id="perf-hrv-bar" style="width:0%;background:var(--gold)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">RHR</div><div class="pm-val" id="perf-rhr">-</div><div class="pm-sub" id="perf-rhr-sub">loading</div><div class="bar"><span id="perf-rhr-bar" style="width:0%;background:var(--gold)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">Sleep Perf</div><div class="pm-val" id="perf-sleepperf">-</div><div class="pm-sub" id="perf-sleepperf-sub">loading</div><div class="bar"><span id="perf-sleepperf-bar" style="width:0%;background:var(--green)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">Sleep Consistency</div><div class="pm-val" id="perf-consistency">-</div><div class="pm-sub" id="perf-consistency-sub">loading</div><div class="bar"><span id="perf-consistency-bar" style="width:0%;background:var(--gold)"></span></div></div>
+          <div class="perf-metric"><div class="pm-label">Avg Day Strain</div><div class="pm-val" id="perf-strain">-</div><div class="pm-sub" id="perf-strain-sub">loading</div><div class="bar"><span id="perf-strain-bar" style="width:0%;background:var(--blue-mid)"></span></div></div>
         </div>
       </div>
     </div>
     <div class="col-6">
       <div class="card">
         <h2>Day Ratings <span data-src="recovery" class="live-tag">● LIVE</span></h2>
-        <div class="row"><span class="k">Green (recovered, ≥67%)</span><span class="v good" id="dr-green">—</span></div>
-        <div class="row"><span class="k">Yellow (moderate)</span><span class="v warn" id="dr-yellow">—</span></div>
-        <div class="row"><span class="k">Red (crash, &lt;34%)</span><span class="v bad" id="dr-red">—</span></div>
-        <div class="row"><span class="k">Worst day (14d)</span><span class="v bad" id="dr-worst">—</span></div>
-        <div class="row"><span class="k">Best day (14d)</span><span class="v good" id="dr-best">—</span></div>
+        <div class="row"><span class="k">Green (recovered, ≥67%)</span><span class="v good" id="dr-green">-</span></div>
+        <div class="row"><span class="k">Yellow (moderate)</span><span class="v warn" id="dr-yellow">-</span></div>
+        <div class="row"><span class="k">Red (crash, &lt;34%)</span><span class="v bad" id="dr-red">-</span></div>
+        <div class="row"><span class="k">Worst day (14d)</span><span class="v bad" id="dr-worst">-</span></div>
+        <div class="row"><span class="k">Best day (14d)</span><span class="v good" id="dr-best">-</span></div>
       </div>
     </div>
     <div class="col-6">
@@ -705,10 +705,10 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="col-6">
       <div class="card">
         <h2>Weight Trend <span data-src="checkin" class="live-tag">● LIVE</span></h2>
-        <div class="row"><span class="k">Latest logged</span><span class="v" id="wt-latest">—</span></div>
-        <div class="row"><span class="k">7-day rolling average</span><span class="v" id="wt-avg">—</span></div>
-        <div class="row"><span class="k">Trend</span><span class="v" id="wt-trend">—</span></div>
-        <div class="note">Daily weight swings 0.5–1kg on water alone. The rolling average is the number that actually matters for maingain tracking.</div>
+        <div class="row"><span class="k">Latest logged</span><span class="v" id="wt-latest">-</span></div>
+        <div class="row"><span class="k">7-day rolling average</span><span class="v" id="wt-avg">-</span></div>
+        <div class="row"><span class="k">Trend</span><span class="v" id="wt-trend">-</span></div>
+        <div class="note">Daily weight swings 0.5 to 1kg on water alone. The rolling average is the number that actually matters for maingain tracking.</div>
       </div>
     </div>
 
@@ -731,7 +731,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
       <div class="card">
         <h2>Core Principles</h2>
         <div class="rule-grid">
-          <div class="rule-tile"><div class="r-title">Timing Matters</div><div class="r-body">Never skip breakfast. Eat every 3–4 hours for stable blood sugar. Carbs concentrated around training.</div></div>
+          <div class="rule-tile"><div class="r-title">Timing Matters</div><div class="r-body">Never skip breakfast. Eat every 3 to 4 hours for stable blood sugar. Carbs concentrated around training.</div></div>
           <div class="rule-tile"><div class="r-title">Macros Matter</div><div class="r-body">Protein target is non-negotiable. Fat cap protects against sneaky overshoot. Carbs fill the remainder.</div></div>
           <div class="rule-tile"><div class="r-title">Balance Matters</div><div class="r-body">Every meal should have protein + one other macro. Standalone-carb hits spike + crash.</div></div>
           <div class="rule-tile"><div class="r-title">Fibre Matters</div><div class="r-body">30+ different plant foods per week. Feeds beneficial gut bacteria you’re rebuilding.</div></div>
@@ -802,30 +802,30 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title"><span class="priority-star"></span>Incline Dumbbell Press</div>
-                <div class="ex-notes">Upper chest priority. Full stretch, stop 1–2 reps short.</div>
+                <div class="ex-notes">Upper chest priority. Full stretch, stop 1 to 2 reps short.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 6–8</div><div class="ex-rpe">RPE 8–9 · 2–3 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 6 to 8</div><div class="ex-rpe">RPE 8 to 9 · 2 to 3 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Flat DB Press or Machine Press</div>
                 <div class="ex-notes">Chest volume. Controlled tempo.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Overhead Press (DB or Machine)</div>
                 <div class="ex-notes">Front delt + upper chest. Control the negative.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Hack Squat or Leg Press</div>
                 <div class="ex-notes">Maintenance only. Never to failure.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">2 × 8–10</div><div class="ex-rpe">RPE 7 · 2 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">2 × 8 to 10</div><div class="ex-rpe">RPE 7 · 2 min</div></div>
             </div>
           </div>
 
@@ -837,21 +837,21 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
                 <div class="ex-title"><span class="priority-star"></span>Cable Lateral Raise</div>
                 <div class="ex-notes">Side delts. Strict form, no swing, control top and bottom.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">4 × 12–20</div><div class="ex-rpe">RPE 8–9 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">4 × 12 to 20</div><div class="ex-rpe">RPE 8 to 9 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Rope Pushdown or Overhead Extension</div>
                 <div class="ex-notes">Tricep fullness. Elbows fixed. Full range.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 10–15</div><div class="ex-rpe">RPE 8 · 60–90s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 10 to 15</div><div class="ex-rpe">RPE 8 · 60 to 90s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Neck Flexion + Extension</div>
                 <div class="ex-notes">Light plate or band. Smooth reps only, no forcing.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">2 × 15–20</div><div class="ex-rpe">RPE 6–7 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">2 × 15 to 20</div><div class="ex-rpe">RPE 6 to 7 · 60s</div></div>
             </div>
           </div>
         </div>
@@ -874,28 +874,28 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
                 <div class="ex-title"><span class="priority-star"></span>Weighted Pull-up or Lat Pulldown</div>
                 <div class="ex-notes">Lat width. Full stretch, pull elbows down. Control negative.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 6–10</div><div class="ex-rpe">RPE 8–9 · 2–3 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 6 to 10</div><div class="ex-rpe">RPE 8 to 9 · 2 to 3 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Chest-Supported Row</div>
                 <div class="ex-notes">Upper back thickness. Pause at top. Chest stays on pad.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 10</div><div class="ex-rpe">RPE 8 · 2 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">One-Arm Cable Row</div>
                 <div class="ex-notes">Pull with your elbow. Full stretch each rep.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–12</div><div class="ex-rpe">RPE 8 · 90s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 12</div><div class="ex-rpe">RPE 8 · 90s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">EZ-Bar Curl or Cable Curl</div>
                 <div class="ex-notes">Strict reps. Control the eccentric. No swinging.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–12</div><div class="ex-rpe">RPE 8–9 · 60–90s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 12</div><div class="ex-rpe">RPE 8 to 9 · 60 to 90s</div></div>
             </div>
           </div>
 
@@ -907,28 +907,28 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
                 <div class="ex-title"><span class="priority-star"></span>Rear Delt Cable Fly or Reverse Pec Deck</div>
                 <div class="ex-notes">Pause at peak every rep. High reps, strict form.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">4 × 15–20</div><div class="ex-rpe">RPE 8–9 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">4 × 15 to 20</div><div class="ex-rpe">RPE 8 to 9 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Hanging Leg Raise</div>
                 <div class="ex-notes">Tilt pelvis at top. No swinging.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 10–15</div><div class="ex-rpe">RPE 8 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 10 to 15</div><div class="ex-rpe">RPE 8 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Cable Crunch</div>
                 <div class="ex-notes">Heavy and controlled. Round into it. Progress the load.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 10–15</div><div class="ex-rpe">RPE 8–9 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 10 to 15</div><div class="ex-rpe">RPE 8 to 9 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Lateral Neck Work</div>
                 <div class="ex-notes">Light plate or band to each side. Smooth reps only.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">2 × 15–20</div><div class="ex-rpe">RPE 6–7 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">2 × 15 to 20</div><div class="ex-rpe">RPE 6 to 7 · 60s</div></div>
             </div>
           </div>
         </div>
@@ -951,21 +951,21 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
                 <div class="ex-title">Romanian Deadlift</div>
                 <div class="ex-notes">Hinge, don’t squat. Neutral spine. Never grind a rep.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 6–8</div><div class="ex-rpe">RPE 7–8 · 2–3 min</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 6 to 8</div><div class="ex-rpe">RPE 7 to 8 · 2 to 3 min</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Hammer Curl</div>
                 <div class="ex-notes">Brachialis thickness. Strict reps.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 10–12</div><div class="ex-rpe">RPE 8 · 60–90s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 10 to 12</div><div class="ex-rpe">RPE 8 · 60 to 90s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Dips or Close-Grip Press</div>
                 <div class="ex-notes">Tricep thickness. Controlled. Slight forward lean.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 8–12</div><div class="ex-rpe">RPE 8 · 90s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 8 to 12</div><div class="ex-rpe">RPE 8 · 90s</div></div>
             </div>
           </div>
 
@@ -977,28 +977,28 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
                 <div class="ex-title"><span class="priority-star"></span>Cable Lateral Raise</div>
                 <div class="ex-notes">Second session this week. Strict. Feel the delt working.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">4 × 12–20</div><div class="ex-rpe">RPE 8–9 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">4 × 12 to 20</div><div class="ex-rpe">RPE 8 to 9 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title"><span class="priority-star"></span>Rear Delt Fly or Face Pull</div>
                 <div class="ex-notes">Second session this week. Squeeze each rep. High reps.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">3 × 15–20</div><div class="ex-rpe">RPE 8 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">3 × 15 to 20</div><div class="ex-rpe">RPE 8 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Neck, All 3 Planes</div>
                 <div class="ex-notes">Flexion, extension, lateral each side. Light and smooth.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">2 × 15–20</div><div class="ex-rpe">RPE 6–7 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">2 × 15 to 20</div><div class="ex-rpe">RPE 6 to 7 · 60s</div></div>
             </div>
             <div class="ex-item">
               <div class="ex-name-block">
                 <div class="ex-title">Cable Crunch or Hanging Knee Raise</div>
                 <div class="ex-notes">Brief abs finish. Quality reps only.</div>
               </div>
-              <div class="ex-sets-block"><div class="ex-sets">2 × 10–15</div><div class="ex-rpe">RPE 8 · 60s</div></div>
+              <div class="ex-sets-block"><div class="ex-sets">2 × 10 to 15</div><div class="ex-rpe">RPE 8 · 60s</div></div>
             </div>
           </div>
         </div>
@@ -1352,18 +1352,18 @@ function renderLiveBadges() {
     const dot = el.textContent.trim().charAt(0) === '\u25cf';
     el.textContent = live ? (dot ? '\u25cf LIVE' : 'LIVE') : (dot ? '\u25cf CACHED' : 'CACHED');
     el.classList.toggle('cached', !live);
-    el.title = live ? 'Fetched live this refresh' : 'Live fetch failed \u2014 showing last known data';
+    el.title = live ? 'Fetched live this refresh' : 'Live fetch failed. Showing last known data';
   });
 }
 
 /* ================================================================
-   CURATED CONTENT RENDERER — same proven logic as the client system,
+   CURATED CONTENT RENDERER, same proven logic as the client system,
    scoped to the sections that map cleanly onto it. Training's Day 1/2/3
    exercise lists are NOT covered yet (see handoff notes: shared vs
    solo-stayback structure needs its own schema, deliberately not
-   forced into this pass). Everything else — weekly changes, top
+   forced into this pass). Everything else, weekly changes, top
    priorities, targets, meals, full stack, standing rules, restock,
-   training overview, to-do, bloodwork — reads from here.
+   training overview, to-do, bloodwork, reads from here.
    ================================================================ */
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1492,7 +1492,7 @@ function applyCurated(rows) {
 
   // ---- training: day sessions with shared/solo exercise split ----
   // Group encodes both which day (1/2/3) and which sub-block (shared/solo),
-  // e.g. "1-shared" or "1-solo" — no new sheet columns needed, just a
+  // e.g. "1-shared" or "1-solo", no new sheet columns needed, just a
   // convention on the existing Group field. This is what makes the
   // day-by-day training tab spreadsheet-editable, same as everything else.
   if (S['session']) {
@@ -1652,7 +1652,7 @@ function applyCurated(rows) {
       const markerCards = order.map(function (g) {
         return '<div class="col-6"><div class="card"><h2>' + esc(g) + '</h2>' + groups[g].map(function (r) {
           const vcls = { good: ' good', warn: ' warn', bad: ' bad' }[String((r['Extra'] || '').split('|')[1] || '').toLowerCase()] || '';
-          return '<div class="marker-row"><div class="m-name">' + esc(r['Title']) + '<div class="m-sub">' + esc(r['Detail']) + '</div></div><div class="m-val' + vcls + '">' + esc(r['Tag'] || '\u2014') + '</div><div class="m-trend">' + esc(String(r['Extra'] || '').split('|')[0]) + '</div></div>';
+          return '<div class="marker-row"><div class="m-name">' + esc(r['Title']) + '<div class="m-sub">' + esc(r['Detail']) + '</div></div><div class="m-val' + vcls + '">' + esc(r['Tag'] || '-') + '</div><div class="m-trend">' + esc(String(r['Extra'] || '').split('|')[0]) + '</div></div>';
         }).join('') + '</div></div>';
       }).join('');
       const drawCard = '<div class="col-12"><div class="card"><h2>Next Blood Draw <span class="tag">edit per client</span></h2><div class="note note-gold"><span id="curBwOrderPrep2">' + esc((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='orderprep';}).map(function(r){return r['Detail'];})[0] || '') + '</span></div></div></div>';
@@ -1722,7 +1722,7 @@ function renderVitals() {
   const t = cyc.find(function (c) { return daysAgo(c['Date']) === 0; });
   const done = cyc.filter(function (c) { return daysAgo(c['Date']) >= 1; }).slice(0, 14);
   const avgS = done.length ? avg(done.map(function (c) { return parseFloat(c['Day Strain']); })) : null;
-  setText('val-strain', t ? parseFloat(t['Day Strain']).toFixed(1) : '—');
+  setText('val-strain', t ? parseFloat(t['Day Strain']).toFixed(1) : '-');
   setText('sub-strain', (t ? 'so far today' : 'none yet today') + (avgS !== null ? ' · avg ' + avgS.toFixed(1) : ''));
   renderSpark('spark-strain', done.map(function (c) { return parseFloat(c['Day Strain']); }), '#1394D2');
 }
@@ -1783,12 +1783,12 @@ function renderReadiness() {
   } else if (todayScore >= 67 && (debtHigh || debtRising)) {
     dstate = 'amber';
     headline = 'Recovered. Sleep debt is not.';
-    why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, debt is what moves libido and mood \u2014 train, then bank the sleep.';
+    why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, debt is what moves libido and mood. Train, then bank the sleep.';
     chips = ['Train as planned', 'Bed 30 min earlier', 'No caffeine after 1pm'];
   } else if (todayScore >= 67 && hardYesterday) {
     dstate = 'green';
-    headline = 'Green light. Second hard day \u2014 watch Tuesday.';
-    why = 'Recovery ' + Math.round(todayScore) + '% after a strain-' + Math.round(yStrain) + ' day. Fine to go again; the crash in your history lands 48\u201372h after stacked hard days, so keep tomorrow lighter.';
+    headline = 'Green light. Second hard day: watch Tuesday.';
+    why = 'Recovery ' + Math.round(todayScore) + '% after a strain-' + Math.round(yStrain) + ' day. Fine to go again; the crash in your history lands 48 to 72h after stacked hard days, so keep tomorrow lighter.';
     chips = ['Hard session approved', 'Tomorrow lighter', 'Log your lifts'];
   } else if (todayScore >= 67) {
     dstate = 'green';
@@ -1897,7 +1897,7 @@ function renderLastNight() {
   const usual = function (k) { return avg(prior.map(function (r) { return numOrNull(r[k]); }).filter(function (x) { return x !== null; })); };
   setText('lnDate', niceDate(n['Date']) + ' night');
   setText('lnAsleep', fmtHM(L + D + R));
-  setText('lnSub', 'asleep · ' + fmtHM(numOrNull(n['Duration (min)'])) + ' in bed · ' + Math.round(numOrNull(n['Efficiency %'])) + '% efficient · ' + (n['Disturbances'] || '—') + ' wake-ups');
+  setText('lnSub', 'asleep · ' + fmtHM(numOrNull(n['Duration (min)'])) + ' in bed · ' + Math.round(numOrNull(n['Efficiency %'])) + '% efficient · ' + (n['Disturbances'] || '-') + ' wake-ups');
   setText('lnPerf', Math.round(numOrNull(n['Performance %'])) + '%');
   const tot = L + D + R + W;
   setHTML('lnBar', [['awake', W], ['light', L], ['deep', D], ['rem', R]].map(function (x) { return '<i class="st-' + x[0] + '" style="width:' + (100 * x[1] / tot).toFixed(1) + '%" title="' + x[0] + ' ' + fmtHM(x[1]) + '"></i>'; }).join(''));
@@ -2328,7 +2328,7 @@ function renderNutrition() {
     }).join('');
     const lowest = micros.map(m => ({m, total: last7Rows.reduce((a,r)=>a+(parseFloat(r[m])||0),0), target: CONFIG.microTargets[m]*7}))
       .sort((a,b)=>(a.total/a.target)-(b.total/b.target)).slice(0,2);
-    const foodFix = { VitD:'salmon, egg yolks, sunlight', Magnesium:'pumpkin seeds, dark chocolate, spinach', Calcium:'dairy, sardines, leafy greens', Folate:'leafy greens, lentils', Omega3:'salmon 2–3x/week', Iron:'red meat, lentils', Zinc:'oysters, beef, pumpkin seeds', Potassium:'bananas, potatoes, coconut water', VitC:'citrus, peppers', VitA:'liver, carrots, sweet potato', B12:'meat, eggs, dairy' };
+    const foodFix = { VitD:'salmon, egg yolks, sunlight', Magnesium:'pumpkin seeds, dark chocolate, spinach', Calcium:'dairy, sardines, leafy greens', Folate:'leafy greens, lentils', Omega3:'salmon 2 to 3x/week', Iron:'red meat, lentils', Zinc:'oysters, beef, pumpkin seeds', Potassium:'bananas, potatoes, coconut water', VitC:'citrus, peppers', VitA:'liver, carrots, sweet potato', B12:'meat, eggs, dairy' };
     if (lowest.length && lowest[0].total > 0) {
       document.getElementById('microFocus').innerHTML = '<b>Focus this week:</b> ' + lowest.map(l => l.m + ' → ' + (foodFix[l.m]||'varied whole foods')).join(' · ');
     } else {
@@ -2346,7 +2346,7 @@ function renderNutrition() {
       setText('wt-avg', rollingAvg.toFixed(1) + ' kg');
       if (last7.length >= 2) {
         const delta = last7[0] - last7[last7.length-1];
-        setText('wt-trend', (delta>0.3?'▲ rising':delta<-0.3?'▼ dropping':'— stable'));
+        setText('wt-trend', (delta>0.3?'▲ rising':delta<-0.3?'▼ dropping':'● stable'));
       } else {
         setText('wt-trend', 'need more data');
       }
@@ -2356,7 +2356,7 @@ function renderNutrition() {
       setText('sub-weight', age <= 1 ? 'logged today' : age + ' days ago');
     } else {
       setText('wt-latest', 'no weigh-in logged');
-      setText('wt-avg', '\u2014');
+      setText('wt-avg', '-');
       setText('wt-trend', 'log one at the gym');
       setText('sub-weight', 'no weigh-in on record');
     }
@@ -2393,7 +2393,7 @@ function renderNervousSystem() {
     const isOff = (g.bad !== 'low' && v > hi) || (g.bad !== 'high' && v < lo);
     if (isOff) off.push(g.k.toLowerCase() + (v > hi ? ' up' : ' down'));
     const shown = g.rel ? ((v - bd.m >= 0 ? '+' : '−') + Math.abs(v - bd.m).toFixed(1) + '°') : v.toFixed(g.dp) + g.u;
-    const range = g.rel ? 'normal ±' + w.toFixed(1) + '°' : 'normal ' + lo.toFixed(g.dp) + '–' + hi.toFixed(g.dp);
+    const range = g.rel ? 'normal ±' + w.toFixed(1) + '°' : 'normal ' + lo.toFixed(g.dp) + ' to ' + hi.toFixed(g.dp);
     return '<div class="hm-row' + (isOff ? ' off' : '') + '"><span class="k">' + g.k + '</span><span class="v">' + shown + '</span><span class="r">' + range + '</span></div>';
   }).join(''));
   setText('hmVerdict', off.length ? off.length + ' of 5 outside your normal: ' + off.join(', ') : 'All 5 signals inside your normal range');
@@ -2518,7 +2518,7 @@ initLiftLogger();
  *    `document.hidden`: visibility belongs to the top-level page, not to an
  *    iframe's CSS. So the old line went on hitting Apps Script every thirty
  *    seconds for as long as the app was open, however long ago he last looked at
- *    Plan — on a phone, on his data, all day.
+ *    Plan, on a phone, on his data, all day.
  *
  * A frame that is not being rendered stops getting `requestAnimationFrame`
  * callbacks, and that is the honest test for "am I on screen": it catches both
