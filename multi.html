@@ -2030,7 +2030,7 @@ function renderSessions() {
   const rows = cache.workouts.slice(0,8);
   if (!rows.length) { container.innerHTML = '<div class="note">No sessions logged yet.</div>'; return; }
   container.innerHTML = rows.map(r => {
-    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']) + '&nbsp;· ' + t12(r['Time']) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
+    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']).replace(/ /g, '&nbsp;') + '&nbsp;· ' + t12(r['Time']) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
   }).join('');
 }
 
