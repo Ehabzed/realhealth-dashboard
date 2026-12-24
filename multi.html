@@ -257,6 +257,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
   .session-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 14px; padding: 12px 14px; align-items: center; background: var(--glass); border: 1px solid var(--line-soft); border-radius: 10px; margin-bottom: 6px; font-size: 12.5px; }
   .session-row .s-type { font-weight: 500; } .session-row .s-date { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
   .session-row .s-strain { font-family: var(--mono); font-weight: 600; color: var(--gold); font-size: 13px; } .session-row .s-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  @media (max-width: 520px) { .session-row { grid-template-columns: 1fr auto; gap: 6px 14px; } .session-row .s-date, .session-row .s-meta { justify-self: end; } }
 
   .subtabbar { display: flex; gap: 4px; margin-bottom: 16px; background: var(--blue-deep-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
   .subtabbar::-webkit-scrollbar { display: none; }
