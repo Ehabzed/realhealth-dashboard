@@ -2424,7 +2424,7 @@ function renderStress(status) {
   setText('stressAsk', v ? 'Today\u2019s stress: ' + v + ' of 5' : 'How stressed were you today?');
   setText('stressStatus', status || (v ? 'tap another number to change it' : '1 calm \u00b7 5 very stressed'));
   const cells = [];
-  for (let i = 6; i >= 0; i--) { const d = stressDate(i), lv = stressOn(d); cells.push('<span class="sw' + (lv ? ' l' + lv : '') + '" title="' + d + (lv ? ': ' + lv + ' of 5' : ': not rated') + '">' + (lv || '\u00b7') + '</span>'); }
+  for (let i = 6; i >= 0; i--) { const d = stressDate(i), lv = stressOn(d); cells.push('<span class="sw' + (lv ? ' l' + lv : '') + '" title="' + dayMon(d) + (lv ? ': ' + lv + ' of 5' : ': not rated') + '">' + (lv || '\u00b7') + '</span>'); }
   setHTML('stressWeek', cells.join(''));
 }
 /* ---- Notes + Questions (20 Sep 2026) ----
