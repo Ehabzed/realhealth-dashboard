@@ -1352,7 +1352,7 @@ function renderLiveBadges() {
     const dot = el.textContent.trim().charAt(0) === '\u25cf';
     el.textContent = live ? (dot ? '\u25cf LIVE' : 'LIVE') : (dot ? '\u25cf CACHED' : 'CACHED');
     el.classList.toggle('cached', !live);
-    el.title = live ? 'Fetched live this refresh' : 'Live fetch failed. Showing last known data';
+    el.title = live ? 'Fetched live this refresh' : "Couldn't load today's numbers. Showing your last ones.";
   });
 }
 
@@ -1783,12 +1783,12 @@ function renderReadiness() {
   } else if (todayScore >= 67 && (debtHigh || debtRising)) {
     dstate = 'amber';
     headline = 'Recovered. Sleep debt is not.';
-    why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, debt is what moves libido and mood. Train, then bank the sleep.';
+    why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, short sleep is what moves your libido and mood. Train, then get your sleep in.';
     chips = ['Train as planned', 'Bed 30 min earlier', 'No caffeine after 1pm'];
   } else if (todayScore >= 67 && hardYesterday) {
     dstate = 'green';
     headline = 'Green light. Second hard day: watch Tuesday.';
-    why = 'Recovery ' + Math.round(todayScore) + '% after a strain-' + Math.round(yStrain) + ' day. Fine to go again; the crash in your history lands 48 to 72h after stacked hard days, so keep tomorrow lighter.';
+    why = 'Recovery ' + Math.round(todayScore) + '% after a strain-' + Math.round(yStrain) + ' day. Fine to go again; the crash in your history lands 2 to 3 days after hard days back to back, so keep tomorrow lighter.';
     chips = ['Hard session approved', 'Tomorrow lighter', 'Log your lifts'];
   } else if (todayScore >= 67) {
     dstate = 'green';
