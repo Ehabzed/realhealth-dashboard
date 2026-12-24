@@ -1323,6 +1323,11 @@ function fetchAllData() {
 }
 
 /* ---- helpers ---- */
+/* Times read 12-hour (2:10pm) and dates read Thu 24 Dec (25 Dec 2026). The sheet keeps ISO dates and 24-hour
+   times; these only change what is printed. */
+function t12(v) { return String(v == null ? '' : v).replace(/(^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?!\d|:|\s*[ap]\.?m)/gi, function (_, p, h, m) { h = +h; return p + (h % 12 || 12) + ':' + m + (h < 12 ? 'am' : 'pm'); }); }
+function dayMon(v) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v == null ? '' : v)); return m ? +m[3] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1] : String(v == null ? '' : v); }
+function niceDate(v) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v == null ? '' : v)); return m ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ' ' + dayMon(v) : String(v == null ? '' : v); }
 function setText(id, text) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -1789,7 +1794,7 @@ function renderWeightTile() {
   if (latest) {
     el.innerHTML = esc(parseFloat(latest['Weight_kg']).toFixed(1)) + '<span class="u">kg</span>';
     const sub = el.parentElement.querySelector('.v-sub');
-    if (sub) sub.textContent = latest['Date'] || '';
+    if (sub) sub.textContent = niceDate(latest['Date']);
   }
 }
 
@@ -1818,7 +1823,7 @@ function renderSteps() {
   const goal = CONFIG.baseline.steps || 10000;
   const pct = count / goal;
   if (tile) tile.className = 'vital-tile ' + (pct >= 1 ? 'tile-green' : pct >= 0.6 ? 'tile-amber' : 'tile-red');
-  const whenLabel = todayRow ? 'today' : ('last: ' + (latest['Date'] || ''));
+  const whenLabel = todayRow ? 'today' : ('last: ' + niceDate(latest['Date']));
   setText('sub-steps', Math.round(pct * 100) + '% of ' + (goal/1000) + 'k \u00b7 ' + whenLabel);
   // sparkline wants newest-first, same convention as every other spark call — renderSpark reverses internally for left-to-right chronological drawing
   const recent = steps.slice(0,14).map(s => parseInt(s['Steps'])).filter(v => !isNaN(v));
@@ -1907,7 +1912,7 @@ function renderReadiness() {
     dstate = 'red';
     headline = 'Crash risk. Pull back now.';
     why = 'Three straight low-recovery days. This is your documented crash threshold, protect sleep and skip anything optional.';
-    chips = ['Rest or walk only', 'Sleep by 10:30', 'Skip everything optional'];
+    chips = ['Rest or walk only', 'Sleep by 10:30pm', 'Skip everything optional'];
   } else if (highStressRun() >= 3) {
     // Three high-stress days in a row is where recovery tips, even when today
     // still looks green. Client wording: no reference to anyone else's history.
@@ -2006,8 +2011,8 @@ function renderPerformance() {
   const green = recVals.filter(v=>v>=67).length, red = recVals.filter(v=>v<34).length, yellow = recVals.length-green-red;
   setText('dr-green', green + ' days'); setText('dr-yellow', yellow + ' days'); setText('dr-red', red + ' days');
   const worstIdx = recVals.indexOf(Math.min(...recVals)), bestIdx = recVals.indexOf(Math.max(...recVals));
-  setText('dr-worst', rec[worstIdx]['Date'] + ' · ' + Math.round(recVals[worstIdx]) + '%');
-  setText('dr-best', rec[bestIdx]['Date'] + ' · ' + Math.round(recVals[bestIdx]) + '%');
+  setText('dr-worst', niceDate(rec[worstIdx]['Date']) + ' · ' + Math.round(recVals[worstIdx]) + '%');
+  setText('dr-best', niceDate(rec[bestIdx]['Date']) + ' · ' + Math.round(recVals[bestIdx]) + '%');
 
   const recentAvg = avg(recVals.slice(0,7));
   const insight = recentAvg >= CONFIG.baseline.recovery
@@ -2025,7 +2030,7 @@ function renderSessions() {
   const rows = cache.workouts.slice(0,8);
   if (!rows.length) { container.innerHTML = '<div class="note">No sessions logged yet.</div>'; return; }
   container.innerHTML = rows.map(r => {
-    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + r['Date'] + ' · ' + r['Time'] + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
+    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']) + ' · ' + t12(r['Time']) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
   }).join('');
 }
 
@@ -2243,7 +2248,7 @@ function renderNutrition() {
       const pct = (totalMin / 1440) * 100;
       const gap = lastMin !== null ? (totalMin - lastMin) : 0;
       const warn = lastMin !== null && gap > 240;
-      dotsHtml += '<div class="timing-dot' + (warn?' gap-warn':'') + '" style="left:' + pct + '%" title="' + r['Meal'] + ' ' + r['Time'] + '"></div>';
+      dotsHtml += '<div class="timing-dot' + (warn?' gap-warn':'') + '" style="left:' + pct + '%" title="' + r['Meal'] + ' ' + t12(r['Time']) + '"></div>';
       lastMin = totalMin;
     });
     strip.innerHTML = dotsHtml || '<div class="note" style="margin:0;padding:8px">No meals logged today yet.</div>';
@@ -2285,7 +2290,7 @@ function renderNutrition() {
     const withWeight = checkin.filter(c => c['Weight_kg'] && !isNaN(parseFloat(c['Weight_kg'])));
     if (withWeight.length) {
       const latest = parseFloat(withWeight[0]['Weight_kg']);
-      setText('wt-latest', latest.toFixed(1) + ' kg (' + withWeight[0]['Date'] + ')');
+      setText('wt-latest', latest.toFixed(1) + ' kg (' + niceDate(withWeight[0]['Date']) + ')');
       const last7 = withWeight.filter(c => daysAgo(c['Date']) < 7).map(c=>parseFloat(c['Weight_kg']));
       const rollingAvg = avg(last7.length?last7:[latest]);
       setText('wt-avg', rollingAvg.toFixed(1) + ' kg');
@@ -2331,7 +2336,7 @@ function renderLastNight() {
   const n = sl[0], L = numOrNull(n['Light (min)']), D = numOrNull(n['Deep (min)']), R = numOrNull(n['REM (min)']), W = numOrNull(n['Awake (min)']) || 0;
   const prior = sl.slice(1, 15);
   const usual = function (k) { return avg(prior.map(function (r) { return numOrNull(r[k]); }).filter(function (x) { return x !== null; })); };
-  setText('lnDate', new Date(n['Date'] + 'T00:00:00').toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' }) + ' night');
+  setText('lnDate', niceDate(n['Date']) + ' night');
   setText('lnAsleep', fmtHM(L + D + R));
   setText('lnSub', 'asleep \u00b7 ' + fmtHM(numOrNull(n['Duration (min)'])) + ' in bed \u00b7 ' + Math.round(numOrNull(n['Efficiency %'])) + '% efficient \u00b7 ' + (n['Disturbances'] || '\u2014') + ' wake-ups');
   setText('lnPerf', Math.round(numOrNull(n['Performance %'])) + '%');
@@ -2353,7 +2358,7 @@ function renderLastNight() {
   setHTML('lnNights', wk.map(function (r) {
     const a = numOrNull(r['Asleep (min)']);
     const seg = [['deep', 'Deep (min)'], ['rem', 'REM (min)'], ['light', 'Light (min)']].map(function (x) { return '<i class="st-' + x[0] + '" style="display:block;height:' + (100 * numOrNull(r[x[1]]) / a).toFixed(1) + '%"></i>'; }).join('');
-    return '<div class="nt" title="' + r['Date'] + ': ' + fmtHM(a) + ' asleep"><div class="h">' + (a / 60).toFixed(1) + '</div><div class="col" style="height:' + (100 * a / mx).toFixed(0) + '%">' + seg + '</div><div class="dl">' + new Date(r['Date'] + 'T00:00:00').toLocaleDateString('en', { weekday: 'short' }).slice(0, 2) + '</div></div>';
+    return '<div class="nt" title="' + dayMon(r['Date']) + ': ' + fmtHM(a) + ' asleep"><div class="h">' + (a / 60).toFixed(1) + '</div><div class="col" style="height:' + (100 * a / mx).toFixed(0) + '%">' + seg + '</div><div class="dl">' + new Date(r['Date'] + 'T00:00:00').toLocaleDateString('en', { weekday: 'short' }).slice(0, 2) + '</div></div>';
   }).join(''));
 }
 
@@ -2366,7 +2371,7 @@ function renderStrainRecovery() {
     const c = cyc.find(function (x) { return x['Date'] === r['Date']; });
     const s = c ? parseFloat(c['Day Strain']) : null;
     const dot = s === null || isNaN(s) ? '' : '<span class="dot" style="bottom:calc(' + (100 * s / 21).toFixed(1) + '% + 16px)"></span>';
-    return '<div class="dcol' + (daysAgo(r['Date']) === 0 ? ' today' : '') + '" title="' + r['Date'] + ': recovery ' + Math.round(v) + '%' + (s !== null ? ', strain ' + s.toFixed(1) + (daysAgo(r['Date']) === 0 ? ' so far' : '') : '') + '"><div class="bar" style="height:calc(' + v.toFixed(0) + '% - 16px);background:' + col + '"></div>' + dot + '<div class="dl">' + new Date(r['Date'] + 'T00:00:00').getDate() + '</div></div>';
+    return '<div class="dcol' + (daysAgo(r['Date']) === 0 ? ' today' : '') + '" title="' + dayMon(r['Date']) + ': recovery ' + Math.round(v) + '%' + (s !== null ? ', strain ' + s.toFixed(1) + (daysAgo(r['Date']) === 0 ? ' so far' : '') : '') + '"><div class="bar" style="height:calc(' + v.toFixed(0) + '% - 16px);background:' + col + '"></div>' + dot + '<div class="dl">' + new Date(r['Date'] + 'T00:00:00').getDate() + '</div></div>';
   }).join(''));
 }
 
@@ -2441,7 +2446,7 @@ function renderNotes() {
     const when = d ? (function () { const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (parseInt(m[3], 10) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m[2], 10) - 1]) : d; })() : '';
     const kind = String(r['Kind'] || 'note');
     const badge = kind === 'for_ehab' ? '<span class="kind for_ehab">to Ehab</span>' : kind === 'urgent' ? '<span class="kind urgent">urgent</span>' : '';
-    return '<div class="note-item"><div class="when">' + esc(when + (t ? ' ' + t : '')) + '</div><div>' + badge + esc(r['Text']) + '</div></div>';
+    return '<div class="note-item"><div class="when">' + esc(when + (t ? ' ' + t12(t) : '')) + '</div><div>' + badge + esc(r['Text']) + '</div></div>';
   }).join('');
 }
 
@@ -2459,7 +2464,7 @@ function renderQuestions(qrows) {
     const id = String(r['Group'] || ('q' + i)).trim();
     const a = answers[id];
     return '<div class="q-item" data-qid="' + esc(id) + '"><div class="q-text">' + esc(r['Title']) + '</div>'
-      + (a ? '<div class="q-answered"><b>You:</b> ' + esc(a['Text']) + ' <span style="color:var(--ink-3)">\u00b7 ' + esc(String(a['Date'])) + '</span></div>'
+      + (a ? '<div class="q-answered"><b>You:</b> ' + esc(a['Text']) + ' <span style="color:var(--ink-3)">\u00b7 ' + esc(niceDate(a['Date'])) + '</span></div>'
            : '<div class="q-answer"><input type="text" maxlength="1000" placeholder="Your answer\u2026" aria-label="Answer"><button type="button">Send</button></div>')
       + '</div>';
   }).join('');
@@ -2702,7 +2707,7 @@ function renderNervousSystem() {
       const reg = parseInt(c['Regulation_1to5']) || 0;
       let dots = '';
       for (let i=1;i<=5;i++) dots += '<span style="background:' + (i<=reg?'var(--gold)':'var(--track)') + '"></span>';
-      return '<div class="checkin-row"><span>' + c['Date'] + '</span><div class="checkin-dots">' + dots + '</div></div>';
+      return '<div class="checkin-row"><span>' + niceDate(c['Date']) + '</span><div class="checkin-dots">' + dots + '</div></div>';
     }).join('');
   }
 }
@@ -2720,7 +2725,7 @@ function renderSyncStamp() {
   const latestDate = rec[0]['Date'];
   const daysBack = daysAgo(latestDate);
   const now = new Date();
-  const timeStr = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const timeStr = t12(now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0'));
   const staleHours = CONFIG.staleAfterHours || 48;
   const dead = Object.keys(sourceLive).filter(function (k) { return !sourceLive[k]; });
   if (dead.length === Object.keys(sourceLive).length) {
@@ -2736,11 +2741,11 @@ function renderSyncStamp() {
   }
   if (daysBack * 24 >= staleHours) {
     // Genuinely stale: multiple days with nothing landing. Probably a broken pipeline.
-    stamp.textContent = 'Last WHOOP data ' + latestDate + ' \u00b7 check sync';
+    stamp.textContent = 'Last WHOOP data ' + niceDate(latestDate) + ' \u00b7 check sync';
     stamp.classList.add('stale');
   } else if (daysBack >= 1) {
     // No data today yet, but recent. Normal for a rest day off the strap or before WHOOP scores the morning. Quiet, not alarming.
-    stamp.textContent = 'Last WHOOP data ' + latestDate + ' \u00b7 checked ' + timeStr;
+    stamp.textContent = 'Last WHOOP data ' + niceDate(latestDate) + ' \u00b7 checked ' + timeStr;
     stamp.classList.remove('stale');
   } else {
     stamp.textContent = 'Synced \u00b7 checked ' + timeStr;
