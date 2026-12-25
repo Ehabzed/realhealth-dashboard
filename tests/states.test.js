@@ -15,5 +15,14 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   ok(f + ': a steps tile with no data says so, never loading', (html.match(/setText\('sub-steps', 'no steps data yet'\); return;/g) || []).length === 2);
   ok(f + ': no Edit per client tag on the built Next Blood Draw card', !/Next Blood Draw <span[^>]*>edit per client<\/span><\/h2><div class="note note-gold"><span id="curBwOrderPrep2"/.test(html));
   ok(f + ': the protocol clock never wraps and Week of sits left on a phone', /\.pr-clock \{[^}]*white-space: nowrap/.test(html) && /\.top-meta \{ text-align: left; \}/.test(html));
+  const g = new Function([one('t12'), one('clock24'), one('numOrNull'), one('fmtHM'), one('plural'), pick('sleepLine')].join('\n') + '\nreturn { clock24, sleepLine };')();
+  ok(f + ': standing rule times show as 12 hour, a 3:00 rest stays', g.clock24('cut-off 12:00, up 07:30, rest 3:00, 14:00') === 'cut-off 12:00pm, up 7:30am, rest 3:00, 2:00pm' && html.includes("Detail: clock24(r['Detail'])"));
+  const line = w => g.sleepLine({ 'Duration (min)': '480', 'Efficiency %': '90', 'Disturbances': w });
+  ok(f + ': wake-ups read 0, 1 or are left out', line(0).endsWith('0 wake-ups') && line('1').endsWith('1 wake-up') && line('').endsWith('90% efficient') && g.sleepLine({}) === 'asleep');
+  ok(f + ': no comparison with your normal from under 5 nights', html.includes('return v.length >= 5 ? avg(v) : null;') && html.includes("diff === null ? '' :") && html.includes("else if (biggest) read += 'Both"));
+  ok(f + ': no empty blood draw or summary card', html.includes("const drawCard = !hasPrep ? ''") && html.includes("const summaryCard = !hasSummary ? ''"));
+  const markup = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
+  ok(f + ': no [placeholder] or per client text on the page', !/\[[A-Za-z][^\]]*\]|per client/i.test(markup));
+  ok(f + ': the tapped sub tab scrolls into view and a lone meal name takes the row', html.includes('st.scrollIntoView(') && html.includes('.stack-item .si-name:only-child { grid-column: 1 / -1; }'));
 }
 console.log('\nALL PASSED (' + n + ')');

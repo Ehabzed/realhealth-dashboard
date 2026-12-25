@@ -456,6 +456,8 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
   /* dark: the blue card carries small white text, so it uses the app's deeper fill (white on it is 5:1) */
   :root[data-theme="dark"] .focus-card { background: #1673B5; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .focus-card { background: #1673B5; } }
+  .tag:empty, .reviewed-tag:empty { display: none; }
+  .stack-item .si-name:only-child { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -1826,6 +1828,8 @@ function renderLiveBadges() {
 function boldOnly(s) { return esc(s).replace(/&lt;(\/?(?:b|strong)|br\s*\/?)&gt;/gi, '<$1>'); }
 function nums(rows, key) { return rows.map(function (r) { return parseFloat(r[key]); }).filter(function (v) { return isFinite(v); }); }
 function plural(n, word) { return n + ' ' + word + (Number(n) === 1 ? '' : 's'); }
+// 12 to 23 or a leading zero can only be a clock time; 3:00 may be a rest period
+function clock24(v) { return String(v == null ? '' : v).replace(/\b(?:0\d|1[2-9]|2[0-3]):[0-5]\d(?![\d:]|\s*[ap]\.?m)/gi, function (m) { return t12(m); }); }
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1915,7 +1919,7 @@ function applyCurated(rows) {
       return '<div class="row"><span class="k">' + esc(r['Title']) + '</span><span class="v' + cls + '">' + esc(r['Detail']) + '</span></div>';
     }).join('');
   }
-  if (S['standing_rule']) setHTML('curRules', kvRows(S['standing_rule']));
+  if (S['standing_rule']) setHTML('curRules', kvRows(S['standing_rule'].map(function (r) { return Object.assign({}, r, { Title: clock24(r['Title']), Detail: clock24(r['Detail']) }); })));
   if (S['restock'])       setHTML('curRestock', kvRows(S['restock']));
   if (S['expected_effects'] && S['expected_effects'][0]) curSetText('curEffects', S['expected_effects'][0]['Detail']);
 
@@ -2037,15 +2041,17 @@ function applyCurated(rows) {
     });
     const grid = document.getElementById('curBloodworkGrid');
     if (grid) {
-      const summaryCard = '<div class="col-12"><div class="card card-gold"><h2>Overall Trajectory <span class="tag" id="curBwTag2">' + esc((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='tag';}).map(function(r){return r['Detail'];})[0] || 'latest panel') + '</span></h2><div style="font-size:14px; line-height:1.6; color:var(--ink)">' + esc((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='summary';}).map(function(r){return r['Detail'];})[0] || '') + '</div></div></div>';
+      const hasSummary = (S['bw_note'] || []).some(function (r) { return String(r['Title']).toLowerCase() === 'summary' && String(r['Detail'] || '').trim(); });
+      const summaryCard = !hasSummary ? '' : '<div class="col-12"><div class="card card-gold"><h2>Overall Trajectory <span class="tag" id="curBwTag2">' + esc((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='tag';}).map(function(r){return r['Detail'];})[0] || 'latest panel') + '</span></h2><div style="font-size:14px; line-height:1.6; color:var(--ink)">' + esc((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='summary';}).map(function(r){return r['Detail'];})[0] || '') + '</div></div></div>';
       const markerCards = order.map(function (g) {
         return '<div class="col-6"><div class="card"><h2>' + esc(g) + '</h2>' + groups[g].map(function (r) {
           const vcls = { good: ' good', warn: ' warn', bad: ' bad' }[String((r['Extra'] || '').split('|')[1] || '').toLowerCase()] || '';
           return '<div class="marker-row"><div class="m-name">' + esc(r['Title']) + '<div class="m-sub">' + esc(r['Detail']) + '</div></div><div class="m-val' + vcls + '">' + esc(r['Tag'] || '-') + '</div><div class="m-trend">' + esc(String(r['Extra'] || '').split('|')[0]) + '</div></div>';
         }).join('') + '</div></div>';
       }).join('');
-      const drawCard = '<div class="col-12"><div class="card"><h2>Next Blood Draw</h2><div class="note note-gold"><span id="curBwOrderPrep2">' + boldOnly((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='orderprep';}).map(function(r){return r['Detail'];})[0] || '') + '</span></div></div></div>';
-      grid.innerHTML = summaryCard + markerCards + drawCard;
+      const hasPrep = (S['bw_note'] || []).some(function (r) { return String(r['Title']).toLowerCase() === 'orderprep' && String(r['Detail'] || '').trim(); });
+      const drawCard = !hasPrep ? '' : '<div class="col-12"><div class="card"><h2>Next Blood Draw</h2><div class="note note-gold"><span id="curBwOrderPrep2">' + boldOnly((S['bw_note'] || []).filter(function(r){return String(r['Title']).toLowerCase()==='orderprep';}).map(function(r){return r['Detail'];})[0] || '') + '</span></div></div></div>';
+      grid.innerHTML = summaryCard + markerCards + drawCard || '<div class="col-12"><div class="card"><div class="note">Nothing here yet.</div></div></div>';
     }
   }
 }
@@ -2282,30 +2288,34 @@ function jumpTo(tab, id) {
   setTimeout(function () { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
 }
 
+function sleepLine(n) {
+  const bed = numOrNull(n['Duration (min)']), eff = numOrNull(n['Efficiency %']), wakes = numOrNull(n['Disturbances']);
+  return ['asleep', bed === null ? '' : fmtHM(bed) + ' in bed', eff === null ? '' : Math.round(eff) + '% efficient', wakes === null ? '' : plural(wakes, 'wake-up')].filter(Boolean).join(' \u00b7 ');
+}
 // Last night, WHOOP-style, against his own last two weeks (v25 stage columns).
 function renderLastNight() {
   const sl = (cache.sleep || []).filter(function (r) { return numOrNull(r['Asleep (min)']) !== null; });
   if (!sl.length) return;
   const n = sl[0], L = numOrNull(n['Light (min)']), D = numOrNull(n['Deep (min)']), R = numOrNull(n['REM (min)']), W = numOrNull(n['Awake (min)']) || 0;
   const prior = sl.slice(1, 15);
-  const usual = function (k) { return avg(prior.map(function (r) { return numOrNull(r[k]); }).filter(function (x) { return x !== null; })); };
+  const usual = function (k) { const v = prior.map(function (r) { return numOrNull(r[k]); }).filter(function (x) { return x !== null; }); return v.length >= 5 ? avg(v) : null; }; // same 5 night floor as personalBand
   setText('lnDate', niceDate(n['Date']) + ' night');
   setText('lnAsleep', fmtHM(L + D + R));
-  setText('lnSub', 'asleep · ' + fmtHM(numOrNull(n['Duration (min)'])) + ' in bed · ' + Math.round(numOrNull(n['Efficiency %'])) + '% efficient · ' + (n['Disturbances'] || '-') + ' wake-ups');
-  setText('lnPerf', Math.round(numOrNull(n['Performance %'])) + '%');
+  setText('lnSub', sleepLine(n));
+  setText('lnPerf', numOrNull(n['Performance %']) === null ? '-' : Math.round(numOrNull(n['Performance %'])) + '%');
   const tot = L + D + R + W;
   setHTML('lnBar', [['awake', W], ['light', L], ['deep', D], ['rem', R]].map(function (x) { return '<i class="st-' + x[0] + '" style="width:' + (100 * x[1] / tot).toFixed(1) + '%" title="' + x[0] + ' ' + fmtHM(x[1]) + '"></i>'; }).join(''));
   let biggest = null;
   setHTML('lnRows', [['Deep', D, 'Deep (min)', 'deep'], ['REM', R, 'REM (min)', 'rem'], ['Light', L, 'Light (min)', 'light'], ['Awake', W, 'Awake (min)', 'awake']].map(function (x) {
-    const diff = Math.round(x[1] - usual(x[2]));
-    if ((x[0] === 'Deep' || x[0] === 'REM') && (!biggest || Math.abs(diff) > Math.abs(biggest.diff))) biggest = { k: x[0], diff: diff };
-    const cls = x[0] === 'Awake' ? '' : (diff >= 10 ? ' up' : diff <= -10 ? ' down' : '');
-    return '<div class="sr"><div class="k"><b class="st-' + x[3] + '"></b>' + x[0] + '</div><div class="v">' + fmtHM(x[1]) + '</div><div class="d' + cls + '">' + (Math.abs(diff) < 5 ? 'your normal' : (diff > 0 ? '+' : '−') + Math.abs(diff) + 'm vs 2 wks') + '</div></div>';
+    const u = usual(x[2]), diff = u === null ? null : Math.round(x[1] - u);
+    if (diff !== null && (x[0] === 'Deep' || x[0] === 'REM') && (!biggest || Math.abs(diff) > Math.abs(biggest.diff))) biggest = { k: x[0], diff: diff };
+    const cls = x[0] === 'Awake' || diff === null ? '' : (diff >= 10 ? ' up' : diff <= -10 ? ' down' : '');
+    return '<div class="sr"><div class="k"><b class="st-' + x[3] + '"></b>' + x[0] + '</div><div class="v">' + fmtHM(x[1]) + '</div><div class="d' + cls + '">' + (diff === null ? '' : Math.abs(diff) < 5 ? 'your normal' : (diff > 0 ? '+' : '−') + Math.abs(diff) + 'm vs 2 wks') + '</div></div>';
   }).join(''));
   const asleep = L + D + R;
   let read = 'Deep ' + Math.round(100 * D / asleep) + '% and REM ' + Math.round(100 * R / asleep) + '% of your sleep. ';
   if (biggest && Math.abs(biggest.diff) >= 15) read += biggest.k + ' was ' + Math.abs(biggest.diff) + ' min ' + (biggest.diff > 0 ? 'above' : 'below') + ' your 2-week average' + (biggest.k === 'Deep' ? ' (deep is the physical repair stage).' : ' (REM is the mood and memory stage).');
-  else read += 'Both restorative stages were at your normal.';
+  else if (biggest) read += 'Both restorative stages were at your normal.';
   const rd = document.getElementById('lnRead'); if (rd) { rd.textContent = read; rd.hidden = false; }
   const wk = sl.slice(0, 7).reverse(), mx = Math.max.apply(null, wk.map(function (r) { return numOrNull(r['Asleep (min)']); }));
   setHTML('lnNights', wk.map(function (r) {
@@ -2930,6 +2940,7 @@ document.querySelectorAll('.subtab').forEach(st => {
     parent.querySelectorAll('.subtab').forEach(x => x.classList.remove('active'));
     parent.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
     st.classList.add('active');
+    if (st.scrollIntoView) st.scrollIntoView({ inline: 'center', block: 'nearest' });
     parent.querySelector(`.subpanel[data-subpanel="${st.dataset.subtab}"]`).classList.add('active');
   });
 });
