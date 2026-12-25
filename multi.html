@@ -1408,7 +1408,7 @@ function applyCurated(rows) {
     const talk = !notesSupported ? '' : (a && a.text
       ? '<div class="t-reply"><b>You:</b> ' + esc(a.text.replace(/\s*\(re: [^)]*\)\s*$/, '')) + ' <button type="button" class="t-link" data-act="reply">reply again</button></div>'
       : '<button type="button" class="t-link" data-act="reply">Reply to Ehab about this</button>');
-    return '<div class="todo-item" data-key="' + esc(key) + '" data-title="' + esc(r['Title']) + '"><div class="todo-priority p-' + esc(lvl) + '">' + (i + 1) + '</div><div class="todo-body"><div class="t-main">' + esc(r['Title']) + '</div><div class="t-sub">' + esc(r['Detail']) + '</div>' + talk + '</div></div>';
+    return '<div class="todo-item" data-key="' + esc(key) + '" data-title="' + esc(r['Title']) + '"><div class="todo-priority p-' + esc(lvl) + '">' + (i + 1) + '</div><div class="todo-body"><div class="t-main">' + esc(clock24(r['Title'])) + '</div><div class="t-sub">' + esc(clock24(r['Detail'])) + '</div>' + talk + '</div></div>';
   }).join(''));
 
   // ---- to-do tab ----
@@ -1417,7 +1417,7 @@ function applyCurated(rows) {
     const cls = tag === 'HIGH' ? 'p-high' : (tag === 'MED' ? 'p-med' : 'p-low');
     const key = rhKey('todo', r['Title']), a = notesSupported ? rhAnswer(key) : null, done = !!(a && /^done\b/i.test(a.text));
     const box = notesSupported ? '<button type="button" class="todo-check' + (done ? ' on' : '') + '" data-act="tick" aria-pressed="' + done + '" aria-label="' + (done ? 'Mark as not done' : 'Mark as done') + '">' + (done ? '\u2713' : '') + '</button>' : '';
-    return '<div class="todo-item' + (done ? ' is-done' : '') + '" data-key="' + esc(key) + '" data-title="' + esc(r['Title']) + '">' + box + '<div class="todo-priority ' + cls + '">' + esc(tag) + '</div><div class="todo-body"><div class="t-main">' + esc(r['Title']) + '</div><div class="t-sub">' + esc(r['Detail']) + '</div></div></div>';
+    return '<div class="todo-item' + (done ? ' is-done' : '') + '" data-key="' + esc(key) + '" data-title="' + esc(r['Title']) + '">' + box + '<div class="todo-priority ' + cls + '">' + esc(tag) + '</div><div class="todo-body"><div class="t-main">' + esc(clock24(r['Title'])) + '</div><div class="t-sub">' + esc(clock24(r['Detail'])) + '</div></div></div>';
   }).join(''));
 
   // ---- meals + stack share one shape: blocks of grouped items ----
@@ -1434,7 +1434,7 @@ function applyCurated(rows) {
     order.sort(function (a, b) { return first(a) - first(b); });
     return order.map(function (g) {
       return '<div class="stack-block"><div class="stack-time">' + esc(g) + '</div>' + groups[g].map(function (r) {
-        return '<div class="stack-item"><div class="si-name">' + esc(r['Title']) + '</div>' + (withDesc && r['Detail'] ? '<div class="si-desc">' + esc(r['Detail']) + '</div>' : '') + '</div>';
+        return '<div class="stack-item"><div class="si-name">' + esc(clock24(r['Title'])) + '</div>' + (withDesc && r['Detail'] ? '<div class="si-desc">' + esc(clock24(r['Detail'])) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('');
   }

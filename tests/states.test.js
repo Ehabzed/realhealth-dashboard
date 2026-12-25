@@ -24,5 +24,6 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   const markup = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
   ok(f + ': no [placeholder] or per client text on the page', !/\[[A-Za-z][^\]]*\]|per client/i.test(markup));
   ok(f + ': the tapped sub tab scrolls into view and a lone meal name takes the row', html.includes('st.scrollIntoView(') && html.includes('.stack-item .si-name:only-child { grid-column: 1 / -1; }'));
+  ok(f + ': priority, to-do, meal and stack text shows 12 hour, saved keys keep the sheet title', (html.match(/class="(?:t-main|t-sub|si-name|si-desc)">' \+ esc\(clock24\(r\['/g) || []).length >= 6 && !/class="(?:t-main|t-sub|si-name|si-desc)">' \+ esc\(r\[/.test(html) && !/rhKey\([^)]*clock24/.test(html));
 }
 console.log('\nALL PASSED (' + n + ')');

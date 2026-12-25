@@ -1884,13 +1884,13 @@ function applyCurated(rows) {
 
   if (S['top_priority']) setHTML('curTopPriorities', S['top_priority'].map(function (r, i) {
     const lvl = String(r['Tag'] || (i < 2 ? 'high' : 'med')).toLowerCase();
-    return '<div class="todo-item"><div class="todo-priority p-' + esc(lvl) + '">' + (i + 1) + '</div><div class="todo-body"><div class="t-main">' + esc(r['Title']) + '</div><div class="t-sub">' + esc(r['Detail']) + '</div></div></div>';
+    return '<div class="todo-item"><div class="todo-priority p-' + esc(lvl) + '">' + (i + 1) + '</div><div class="todo-body"><div class="t-main">' + esc(clock24(r['Title'])) + '</div><div class="t-sub">' + esc(clock24(r['Detail'])) + '</div></div></div>';
   }).join(''));
 
   if (S['todo']) setHTML('curTodo', S['todo'].map(function (r) {
     const tag = String(r['Tag'] || 'MED').toUpperCase();
     const cls = tag === 'HIGH' ? 'p-high' : (tag === 'MED' ? 'p-med' : 'p-low');
-    return '<div class="todo-item"><div class="todo-priority ' + cls + '">' + esc(tag) + '</div><div class="todo-body"><div class="t-main">' + esc(r['Title']) + '</div><div class="t-sub">' + esc(r['Detail']) + '</div></div></div>';
+    return '<div class="todo-item"><div class="todo-priority ' + cls + '">' + esc(tag) + '</div><div class="todo-body"><div class="t-main">' + esc(clock24(r['Title'])) + '</div><div class="t-sub">' + esc(clock24(r['Detail'])) + '</div></div></div>';
   }).join(''));
 
   function blocks(list, withDesc) {
@@ -1906,7 +1906,7 @@ function applyCurated(rows) {
     order.sort(function (a, b) { return first(a) - first(b); });
     return order.map(function (g) {
       return '<div class="stack-block"><div class="stack-time">' + esc(g) + '</div>' + groups[g].map(function (r) {
-        return '<div class="stack-item"><div class="si-name">' + esc(r['Title']) + '</div>' + (withDesc && r['Detail'] ? '<div class="si-desc">' + esc(r['Detail']) + '</div>' : '') + '</div>';
+        return '<div class="stack-item"><div class="si-name">' + esc(clock24(r['Title'])) + '</div>' + (withDesc && r['Detail'] ? '<div class="si-desc">' + esc(clock24(r['Detail'])) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('');
   }
