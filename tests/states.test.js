@@ -10,8 +10,8 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   ok(f + ': empty HRV values are dropped', JSON.stringify(h.nums([{ a: '' }, { a: '48' }, {}], 'a')) === '[48]');
   ok(f + ': 1 item, 2 items', h.plural(1, 'item') === '1 item' && h.plural(2, 'item') === '2 items');
   ok(f + ': both bloodwork prep boxes use boldOnly', html.includes("setHTML('curBwOrderPrep', boldOnly(") && html.includes('curBwOrderPrep2">\' + boldOnly('));
-  ok(f + ': missing HRV or RHR says so instead of holding at your normal', /\} else if \(missing\.length\) \{[\s\S]{0,300}\} else \{[\s\S]{0,200}holding at your normal/.test(html) && html.includes("'no HRV data today'") && html.includes("'no RHR data yet'"));
-  ok(f + ': no HRV is not read as low HRV, and empty sleep consistency or strain say no data', html.includes('const hrvDelta = hrvWeek.length ? avg(hrvWeek) - CONFIG.baseline.hrv : NaN;') && html.includes("setText('perf-consistency', '-')") && html.includes("setText('perf-strain', '-')"));
+  ok(f + ': missing HRV or RHR says so instead of holding at your normal', /\} else if \(missing\.length\) \{[\s\S]{0,700}\} else \{[\s\S]{0,200}holding at your normal/.test(html) && html.includes("'no HRV data today'") && html.includes("'no RHR data yet'"));
+  ok(f + ': no HRV is not read as low HRV, and empty sleep consistency or strain say no data', /const hrvDelta = (HAVE_NORMAL\.hrv && )?hrvWeek\.length \? avg\(hrvWeek\) - CONFIG\.baseline\.hrv : NaN;/.test(html) && html.includes("setText('perf-consistency', '-')") && html.includes("setText('perf-strain', '-')"));
   ok(f + ': a steps tile with no data says so, never loading', (html.match(/setText\('sub-steps', 'no steps data yet'\); return;/g) || []).length === 2);
   ok(f + ': no Edit per client tag on the built Next Blood Draw card', !/Next Blood Draw <span[^>]*>edit per client<\/span><\/h2><div class="note note-gold"><span id="curBwOrderPrep2"/.test(html));
   ok(f + ': the protocol clock never wraps and Week of sits left on a phone', /\.pr-clock \{[^}]*white-space: nowrap/.test(html) && /\.top-meta \{ text-align: left; \}/.test(html));
@@ -25,5 +25,15 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   ok(f + ': no [placeholder] or per client text on the page', !/\[[A-Za-z][^\]]*\]|per client/i.test(markup));
   ok(f + ': the tapped sub tab scrolls into view and a lone meal name takes the row', html.includes('st.scrollIntoView(') && html.includes('.stack-item .si-name:only-child { grid-column: 1 / -1; }'));
   ok(f + ': priority, to-do, meal and stack text shows 12 hour, saved keys keep the sheet title', (html.match(/class="(?:t-main|t-sub|si-name|si-desc)">' \+ esc\(clock24\(r\['/g) || []).length >= 6 && !/class="(?:t-main|t-sub|si-name|si-desc)">' \+ esc\(r\[/.test(html) && !/rhKey\([^)]*clock24/.test(html));
+  const dash = new Function(one('plainDash') + 'return plainDash;')();
+  const L = String.fromCharCode(8212), N = String.fromCharCode(8211);
+  ok(f + ': sheet dashes show as to between numbers, else a hyphen', dash('6' + N + '8 reps, Upper ' + L + ' Push') === '6 to 8 reps, Upper - Push' && dash('Push-up 3 - 4') === 'Push-up 3 - 4');
+  ok(f + ': dashes are tidied on screen after the lift keys are read, never in client text', html.indexOf('initLiftLogger();') < html.indexOf('  tidyDashes();\n}') && html.includes("closest('.q-answered, .t-reply, .ex-log')") && !/notesList[^;]*plainDash/.test(html));
+  const els = [['readinessHeadline', "Loading today's readiness\u2026"], ['nsState', 'Loading, protect tonight'], ['x', 'loading'], ['perfInsight', 'Loading insight\u2026']].map(a => ({ id: a[0], textContent: a[1] }));
+  new Function('document', pick('settleLoading') + 'settleLoading();')({ querySelectorAll: () => els });
+  ok(f + ': nothing stays on loading, the protect tonight verdict is kept', els.map(e => e.textContent).join('|') === 'No recovery data yet|Loading, protect tonight|no data yet|Nothing here yet.' && /renderSyncStamp\(\);\n\s*settleLoading\(\);/.test(html));
+  if (f === 'multi.html') ok(f + ': no normal is claimed before there are days behind it', html.includes('if (pool.length < 6) return;') && html.includes('HAVE_NORMAL.hrv && hrvWeek.length') && (html.match(/still learning your normal/g) || []).length >= 6 && html.includes('} else if (!HAVE_NORMAL.recovery || !HAVE_NORMAL.hrv) {'));
 }
+const demo = fs.readFileSync(path.join(__dirname, '..', 'demo.html'), 'utf8');
+ok('demo: protein, fat and calories agree, and it speaks to you', !demo.includes('145g') && demo.includes('kcal: 2550, protein: 180, fat: 75') && !/\bhis day\b/.test(demo));
 console.log('\nALL PASSED (' + n + ')');

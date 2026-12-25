@@ -553,15 +553,15 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
 
     <div class="col-6">
       <div class="card">
-        <h2>Weekly Changes <span class="reviewed-tag" id="curReviewed1">Reviewed 24 Aug</span></h2>
-        <div class="delta-list" id="curWeeklyChanges"></div>
+        <h2>Weekly Changes <span class="reviewed-tag" id="curReviewed1"></span></h2>
+        <div class="delta-list" id="curWeeklyChanges"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
 
     <div class="col-6">
       <div class="card">
-        <h2>Top Priorities <span class="reviewed-tag" id="curReviewed2">Reviewed 24 Aug</span></h2>
-        <div id="curTopPriorities"></div>
+        <h2>Top Priorities <span class="reviewed-tag" id="curReviewed2"></span></h2>
+        <div id="curTopPriorities"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
 
@@ -726,7 +726,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="col-6">
       <div class="card">
         <h2>Targets</h2>
-        <div id="curTargets"></div>
+        <div id="curTargets"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
 
@@ -745,7 +745,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="col-12">
       <div class="card">
         <h2>Meals <span class="reviewed-tag">How you eat in Melbourne</span></h2>
-        <div id="curMeals"></div>
+        <div id="curMeals"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
   </div>
@@ -764,29 +764,29 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="grid">
       <div class="col-12">
         <div class="card">
-          <h2>Weekly Structure <span class="tag" id="curWeekBadge">3 gym + 2 striking</span></h2>
-          <div class="training-week" id="curWeekGrid"></div>
+          <h2>Weekly Structure <span class="tag" id="curWeekBadge"></span></h2>
+          <div class="training-week" id="curWeekGrid"><div class="note" style="grid-column:1/-1">Nothing here yet.</div></div>
         </div>
       </div>
 
       <div class="col-6">
         <div class="card">
           <h2>Physique Priorities</h2>
-          <div id="curPhysique"></div>
+          <div id="curPhysique"><div class="note">Nothing here yet.</div></div>
         </div>
       </div>
 
       <div class="col-6">
         <div class="card">
           <h2>Programme Structure</h2>
-          <div class="note" id="curProgramme"></div>
+          <div class="note" id="curProgramme">Nothing here yet.</div>
         </div>
       </div>
 
       <div class="col-12">
         <div class="card">
           <h2>Recovery Rules</h2>
-          <div class="note" id="curRecovery"></div>
+          <div class="note" id="curRecovery">Nothing here yet.</div>
         </div>
       </div>
     </div>
@@ -1039,24 +1039,24 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="col-8">
       <div class="card">
         <h2>Daily Protocol <span class="tag">by time of day</span></h2>
-        <div id="curStack"></div>
+        <div id="curStack"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
 
     <div class="col-4">
       <div class="card">
         <h2>Standing Rules</h2>
-        <div id="curRules"></div>
+        <div id="curRules"><div class="note">Nothing here yet.</div></div>
       </div>
 
       <div class="card" style="margin-top:16px">
         <h2>Restock Tracker</h2>
-        <div id="curRestock"></div>
+        <div id="curRestock"><div class="note">Nothing here yet.</div></div>
       </div>
 
       <div class="card" style="margin-top:16px">
         <h2>Expected Effects</h2>
-        <div class="note" id="curEffects"></div>
+        <div class="note" id="curEffects">Nothing here yet.</div>
       </div>
     </div>
   </div>
@@ -1068,14 +1068,14 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
     <div class="col-12">
       <div class="card">
         <h2>Ranked Priorities <span class="tag">active</span></h2>
-        <div id="curTodo"></div>
+        <div id="curTodo"><div class="note">Nothing here yet.</div></div>
       </div>
     </div>
   </div>
 </div>
 <!-- ============ BLOODWORK ============ -->
 <div class="panel" data-panel="bloods">
-  <div class="grid" id="curBloodworkGrid"></div>
+  <div class="grid" id="curBloodworkGrid"><div class="col-12"><div class="card"><div class="note">Nothing here yet.</div></div></div></div>
 </div>
 
 
@@ -1349,6 +1349,7 @@ async function refreshAll() {
   renderStrainRecovery();
   annotateWeek();
   renderSyncStamp();
+  settleLoading();
 }
 
 function renderLiveBadges() {
@@ -1376,6 +1377,26 @@ function nums(rows, key) { return rows.map(function (r) { return parseFloat(r[ke
 function plural(n, word) { return n + ' ' + word + (Number(n) === 1 ? '' : 's'); }
 // 12 to 23 or a leading zero can only be a clock time; 3:00 may be a rest period
 function clock24(v) { return String(v == null ? '' : v).replace(/\b(?:0\d|1[2-9]|2[0-3]):[0-5]\d(?![\d:]|\s*[ap]\.?m)/gi, function (m) { return t12(m); }); }
+// Long dashes typed in the plan sheet show as "to" between numbers, else a plain hyphen. Display only:
+// the rows, the saved keys and anything the client typed are left as they are.
+function plainDash(s) { const d = '[' + String.fromCharCode(8211, 8212) + ']'; return String(s).replace(new RegExp('(\\d)\\s*' + d + '\\s*(?=\\d)', 'g'), '$1 to ').replace(new RegExp('\\s*' + d + '\\s*', 'g'), ' - '); }
+function tidyDashes() {
+  document.querySelectorAll('[id^="cur"], [id^="avoid"]').forEach(function (root) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walk.nextNode())) {
+      if (n.parentElement.closest('.q-answered, .t-reply, .ex-log')) continue;
+      const v = plainDash(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  });
+}
+// The data has arrived: whatever still says loading has nothing to show.
+function settleLoading() {
+  document.querySelectorAll('.v-sub, .pm-sub, .val, #readinessHeadline, #nsState, #perfInsight, #microFocus').forEach(function (el) {
+    const t = el.textContent.trim();
+    if (!/^loading$|^loading (today|insight)|loading(\.\.\.|\u2026)$/i.test(t)) return;
+    el.textContent = el.id === 'readinessHeadline' || el.id === 'nsState' ? 'No recovery data yet' : el.id === 'microFocus' || el.id === 'perfInsight' ? 'Nothing here yet.' : 'no data yet';
+  });
+}
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1540,6 +1561,7 @@ function applyCurated(rows) {
           + '<div class="ex-group-header solo">Priority Work</div>'
           + '<div class="ex-list solo">' + solo.map(exItem).join('') + '</div>';
       }
+      if (!summaryRow && !shared.length && !solo.length) html += '<div class="note">Nothing here yet.</div>';
       card.innerHTML = html;
     });
     // Newly-built exercise rows need their lift-log inputs attached.
@@ -1672,6 +1694,7 @@ function applyCurated(rows) {
       grid.innerHTML = summaryCard + markerCards + drawCard || '<div class="col-12"><div class="card"><div class="note">Nothing here yet.</div></div></div>';
     }
   }
+  tidyDashes();
 }
 
 function renderStaticConfig() {
@@ -1798,7 +1821,7 @@ function renderReadiness() {
     dstate = 'amber';
     headline = 'Recovered. Sleep debt is not.';
     why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, short sleep is what moves your libido and mood. Train, then get your sleep in.';
-    chips = ['Train as planned', 'Bed 30 min earlier', 'No caffeine after 1pm'];
+    chips = ['Train as planned', 'Bed 30 min earlier', 'No late caffeine'];
   } else if (todayScore >= 67 && hardYesterday) {
     dstate = 'green';
     headline = 'Green light. Second hard day: watch Tuesday.';

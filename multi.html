@@ -1229,6 +1229,7 @@ async function refreshAll() {
   annotateWeek();
   hideEmptyTiles();
   renderSyncStamp();
+  settleLoading();
 }
 
 /* Baseline = this client's own normal, not a hardcoded number. The CONFIG
@@ -1241,15 +1242,16 @@ function computeBaseline() {
   const rec = cache.recovery || [];
   const prior = rec.slice(7, 37);
   const pool = prior.length >= 14 ? prior : rec.slice(0, 30);
-  if (pool.length < 5) return;
+  ['recovery', 'hrv', 'rhr'].forEach(function (k) { HAVE_NORMAL[k] = false; });
+  if (pool.length < 6) return; // today plus the 5 days the health monitor needs
   const mean = function (key) {
     const v = pool.map(function (r) { return parseFloat(r[key]); }).filter(function (x) { return !isNaN(x); });
-    return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+    return v.length >= 5 ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
   };
   const r = mean('Recovery %'), h = mean('HRV (ms)'), b = mean('RHR (bpm)');
-  if (r !== null) CONFIG.baseline.recovery = r;
-  if (h !== null) CONFIG.baseline.hrv = h;
-  if (b !== null) CONFIG.baseline.rhr = b;
+  if (r !== null) { CONFIG.baseline.recovery = r; HAVE_NORMAL.recovery = true; }
+  if (h !== null) { CONFIG.baseline.hrv = h; HAVE_NORMAL.hrv = true; }
+  if (b !== null) { CONFIG.baseline.rhr = b; HAVE_NORMAL.rhr = true; }
 }
 
 /* Repaints every badge to match the real state of the source it reflects.
@@ -1284,6 +1286,28 @@ function nums(rows, key) { return rows.map(function (r) { return parseFloat(r[ke
 function plural(n, word) { return n + ' ' + word + (Number(n) === 1 ? '' : 's'); }
 // 12 to 23 or a leading zero can only be a clock time; 3:00 may be a rest period
 function clock24(v) { return String(v == null ? '' : v).replace(/\b(?:0\d|1[2-9]|2[0-3]):[0-5]\d(?![\d:]|\s*[ap]\.?m)/gi, function (m) { return t12(m); }); }
+// Long dashes typed in the plan sheet show as "to" between numbers, else a plain hyphen. Display only:
+// the rows, the saved keys and anything the client typed are left as they are.
+function plainDash(s) { const d = '[' + String.fromCharCode(8211, 8212) + ']'; return String(s).replace(new RegExp('(\\d)\\s*' + d + '\\s*(?=\\d)', 'g'), '$1 to ').replace(new RegExp('\\s*' + d + '\\s*', 'g'), ' - '); }
+function tidyDashes() {
+  document.querySelectorAll('[id^="cur"], [id^="avoid"]').forEach(function (root) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walk.nextNode())) {
+      if (n.parentElement.closest('.q-answered, .t-reply, .ex-log')) continue;
+      const v = plainDash(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  });
+}
+// The data has arrived: whatever still says loading has nothing to show.
+function settleLoading() {
+  document.querySelectorAll('.v-sub, .pm-sub, .val, #readinessHeadline, #nsState, #perfInsight, #microFocus').forEach(function (el) {
+    const t = el.textContent.trim();
+    if (!/^loading$|^loading (today|insight)|loading(\.\.\.|\u2026)$/i.test(t)) return;
+    el.textContent = el.id === 'readinessHeadline' || el.id === 'nsState' ? 'No recovery data yet' : el.id === 'microFocus' || el.id === 'perfInsight' ? 'Nothing here yet.' : 'no data yet';
+  });
+}
+// Which of recovery, HRV and RHR have enough days to be called this person's normal.
+const HAVE_NORMAL = {};
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1328,7 +1352,7 @@ function applyCurated(rows) {
   // ---- baseline override: Title recovery|hrv|rhr|steps, Detail number ----
   (S['baseline'] || []).forEach(function (r) {
     const k = String(r['Title'] || '').trim(), v = parseFloat(r['Detail']);
-    if (!isNaN(v) && ['recovery','hrv','rhr','steps'].indexOf(k) !== -1) CONFIG.baseline[k] = v;
+    if (!isNaN(v) && ['recovery','hrv','rhr','steps'].indexOf(k) !== -1) { CONFIG.baseline[k] = v; HAVE_NORMAL[k] = true; }
   });
 
   // ---- protocol clock: Group = compound or phase, Title = label, Detail = dose/cadence,
@@ -1545,6 +1569,7 @@ function applyCurated(rows) {
       grid.innerHTML = summaryCard + markerCards + drawCard || '<div class="col-12"><div class="card"><div class="note">Nothing here yet.</div></div></div>';
     }
   }
+  tidyDashes();
 }
 
 /* Weight tile: renders from live check-in data, never from a hardcoded value. */
@@ -1619,13 +1644,13 @@ function renderVitals() {
     const tile = document.getElementById('tile-recovery');
     tile.className = 'vital-tile ' + (recVal>=67 ? 'tile-green' : recVal>=34 ? 'tile-amber' : 'tile-red');
     const delta = recVal - CONFIG.baseline.recovery;
-    setText('sub-recovery', (delta>=0 ? '+' : '\u2212') + Math.abs(Math.round(delta)) + ' vs your ' + CONFIG.baseline.recovery + '% normal');
+    setText('sub-recovery', !HAVE_NORMAL.recovery ? 'still learning your normal' : (delta>=0 ? '+' : '\u2212') + Math.abs(Math.round(delta)) + ' vs your ' + CONFIG.baseline.recovery + '% normal');
     renderSpark('spark-recovery', rec.slice(0,14).map(r=>parseFloat(r['Recovery %'])), '#0D72B7');
 
     const hrvVal = parseFloat(today['HRV (ms)']), hd = hrvVal - CONFIG.baseline.hrv;
     setText('val-hrv', isFinite(hrvVal) ? Math.round(hrvVal) + 'ms' : '-');
     if (!isFinite(hrvVal)) setText('sub-hrv', 'no HRV data today');
-    else setText('sub-hrv', (hd>=0 ? '+' : '\u2212') + Math.abs(Math.round(hd)) + ' vs your ' + CONFIG.baseline.hrv + ' normal');
+    else setText('sub-hrv', !HAVE_NORMAL.hrv ? 'still learning your normal' : (hd>=0 ? '+' : '\u2212') + Math.abs(Math.round(hd)) + ' vs your ' + CONFIG.baseline.hrv + ' normal');
     renderSpark('spark-hrv', rec.slice(0,14).map(r=>parseFloat(r['HRV (ms)'])), '#1E9E6A');
   }
   if (sl.length) {
@@ -1661,8 +1686,8 @@ function renderReadiness() {
   const avg7 = avg(last7);
   // One statement about the week (13 Sep 2026): "Trend: below baseline" under
   // "Green light. Push today." read as a contradiction (Nick, 74% today, 64% week).
-  const wkDiff = Math.round(avg7 - CONFIG.baseline.recovery);
-  setText('readiness7d', Math.round(avg7) + '% avg · ' + (Math.abs(wkDiff) <= 3 ? 'at your normal' : (wkDiff > 0 ? 'above' : 'under') + ' your usual ' + CONFIG.baseline.recovery + '%'));
+  const wkDiff = HAVE_NORMAL.recovery ? Math.round(avg7 - CONFIG.baseline.recovery) : 0;
+  setText('readiness7d', Math.round(avg7) + '% avg · ' + (!HAVE_NORMAL.recovery ? 'still learning your normal' : Math.abs(wkDiff) <= 3 ? 'at your normal' : (wkDiff > 0 ? 'above' : 'under') + ' your usual ' + CONFIG.baseline.recovery + '%'));
   const r7 = document.getElementById('readiness7d'); if (r7) r7.classList.toggle('warn', wkDiff < -3);
 
   let headline, why, chips, dstate;
@@ -1702,7 +1727,7 @@ function renderReadiness() {
     dstate = 'amber';
     headline = 'Recovered. Sleep debt is not.';
     why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min, up ' + Math.round(debtNow - debtWeekAgo) + ' on a week ago. Train, then bank the sleep tonight.';
-    chips = ['Train as planned', 'Bed 30 min earlier', 'No caffeine after 1pm'];
+    chips = ['Train as planned', 'Bed 30 min earlier', 'No late caffeine'];
   } else if (todayScore >= 67 && hardYesterday) {
     dstate = 'green';
     headline = 'Green light. Second hard day in a row.';
@@ -1711,7 +1736,7 @@ function renderReadiness() {
   } else if (todayScore >= 67) {
     dstate = 'green';
     headline = 'Green light. Push today.';
-    why = 'Recovery ' + Math.round(todayScore) + '%, against your usual ' + CONFIG.baseline.recovery + '%. Good day for a harder session if the schedule calls for it.';
+    why = 'Recovery ' + Math.round(todayScore) + '%' + (HAVE_NORMAL.recovery ? ', against your usual ' + CONFIG.baseline.recovery + '%' : '') + '. Good day for a harder session if the schedule calls for it.';
     chips = ['Hard session approved', 'Carbs around training', 'Log your lifts'];
   } else if (todayScore >= 34) {
     dstate = 'amber';
@@ -1722,7 +1747,7 @@ function renderReadiness() {
   } else {
     dstate = 'red';
     headline = 'Low recovery. Protect today.';
-    why = 'Recovery ' + Math.round(todayScore) + '%, well below your usual ' + CONFIG.baseline.recovery + '%. Consider a lighter session or active recovery.';
+    why = 'Recovery ' + Math.round(todayScore) + '%' + (HAVE_NORMAL.recovery ? ', well below your usual ' + CONFIG.baseline.recovery + '%' : ', which is low') + '. Consider a lighter session or active recovery.';
     chips = ['Active recovery only', 'Sleep is the workout', 'No doubles'];
   }
   setText('readinessHeadline', headline);
@@ -1765,10 +1790,10 @@ function renderPerformance() {
   const rhrVals = nums(rec, 'RHR (bpm)');
   const recAvg = avg(recVals), hrvAvg = avg(hrvVals), rhrAvg = avg(rhrVals);
 
-  setText('perf-recovery', Math.round(recAvg) + '%'); setText('perf-recovery-sub', 'vs ' + CONFIG.baseline.recovery + '% baseline'); setWidth('perf-recovery-bar', recAvg);
-  if (hrvVals.length) { setText('perf-hrv', Math.round(hrvAvg) + 'ms'); setText('perf-hrv-sub', 'vs ' + CONFIG.baseline.hrv + 'ms baseline'); setWidth('perf-hrv-bar', (hrvAvg/(CONFIG.baseline.hrv*1.5))*100); }
+  setText('perf-recovery', Math.round(recAvg) + '%'); setText('perf-recovery-sub', HAVE_NORMAL.recovery ? 'vs ' + CONFIG.baseline.recovery + '% baseline' : 'still learning your normal'); setWidth('perf-recovery-bar', recAvg);
+  if (hrvVals.length) { setText('perf-hrv', Math.round(hrvAvg) + 'ms'); setText('perf-hrv-sub', HAVE_NORMAL.hrv ? 'vs ' + CONFIG.baseline.hrv + 'ms baseline' : 'still learning your normal'); setWidth('perf-hrv-bar', (hrvAvg/(CONFIG.baseline.hrv*1.5))*100); }
   else { setText('perf-hrv', '-'); setText('perf-hrv-sub', 'no HRV data yet'); setWidth('perf-hrv-bar', 0); }
-  if (rhrVals.length) { setText('perf-rhr', Math.round(rhrAvg) + 'bpm'); setText('perf-rhr-sub', 'vs ' + CONFIG.baseline.rhr + ' baseline'); setWidth('perf-rhr-bar', 100-(rhrAvg/80)*100); }
+  if (rhrVals.length) { setText('perf-rhr', Math.round(rhrAvg) + 'bpm'); setText('perf-rhr-sub', HAVE_NORMAL.rhr ? 'vs ' + CONFIG.baseline.rhr + ' baseline' : 'still learning your normal'); setWidth('perf-rhr-bar', 100-(rhrAvg/80)*100); }
   else { setText('perf-rhr', '-'); setText('perf-rhr-sub', 'no RHR data yet'); setWidth('perf-rhr-bar', 0); }
   }
 
@@ -1797,7 +1822,7 @@ function renderPerformance() {
   setText('dr-best', niceDate(rec[bestIdx]['Date']) + ' · ' + Math.round(recVals[bestIdx]) + '%');
 
   const recentAvg = avg(recVals.slice(0,7));
-  const insight = recentAvg >= CONFIG.baseline.recovery
+  const insight = !HAVE_NORMAL.recovery ? 'Not enough days yet to compare with your normal.' : recentAvg >= CONFIG.baseline.recovery
     ? 'Recovery is tracking at or above your ' + CONFIG.baseline.recovery + '% baseline over the last 7 days. Current window supports normal training load.'
     : 'Recovery has averaged ' + Math.round(recentAvg) + '% over the last 7 days, below your ' + CONFIG.baseline.recovery + '% baseline. Rule for the window: don’t stack a hard session the day after a poor-recovery night, even if the score bounces back to green.';
   setText('perfInsight', insight);
@@ -2444,7 +2469,7 @@ function renderNervousSystem() {
     for (const r of rec) { if (parseFloat(r['Recovery %']) < 50) lowStreak++; else break; }
     const hrvWeek = nums(rec.slice(0,7), 'HRV (ms)');
     // avg() of nothing is 0, which reads as HRV far below normal
-    const hrvDelta = hrvWeek.length ? avg(hrvWeek) - CONFIG.baseline.hrv : NaN;
+    const hrvDelta = HAVE_NORMAL.hrv && hrvWeek.length ? avg(hrvWeek) - CONFIG.baseline.hrv : NaN;
     const missing = [['HRV (ms)', 'HRV'], ['RHR (bpm)', 'resting heart rate']].filter(function (k) { return !nums(rec.slice(0,1), k[0]).length; }).map(function (k) { return k[1]; });
     const signals = [
       { k: 'Resting heart rate', key: 'RHR (bpm)', src: rec, u: ' bpm', dp: 0, bad: 'high', floor: 2 },
@@ -2483,6 +2508,9 @@ function renderNervousSystem() {
     } else if (missing.length) {
       stateEl.textContent = 'Not enough data'; stateEl.className = 'ns-state loading';
       whyEl.textContent = 'No ' + missing.join(' or ') + ' data for the latest night.';
+    } else if (!HAVE_NORMAL.recovery || !HAVE_NORMAL.hrv) {
+      stateEl.textContent = 'Not enough data'; stateEl.className = 'ns-state loading';
+      whyEl.textContent = 'A few more days of data are needed before this can compare you with your normal.';
     } else {
       stateEl.textContent = 'Regulated'; stateEl.className = 'ns-state regulated';
       whyEl.textContent = 'HRV and recovery are holding at your normal. No red flags in the nervous-system pattern right now.';

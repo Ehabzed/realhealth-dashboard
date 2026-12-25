@@ -669,7 +669,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
         <h2>Today <span class="live-tag">● LIVE</span></h2>
         <div id="macroBars">
           <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Calories</span><span class="mv" id="mb-kcal-txt">0 / 2,550</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-kcal" style="width:0%;background:var(--gold)"></div></div><div class="kcal-day" id="mb-kcal-day" hidden></div></div>
-          <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Protein</span><span class="mv" id="mb-p-txt">0 / 145g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-p" style="width:0%;background:var(--gold)"></div></div></div>
+          <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Protein</span><span class="mv" id="mb-p-txt">0 / 180g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-p" style="width:0%;background:var(--gold)"></div></div></div>
           <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Carbs</span><span class="mv" id="mb-c-txt">0g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-c" style="width:0%;background:var(--gold)"></div></div></div>
           <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Fat</span><span class="mv" id="mb-f-txt">0 / 80g</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-f" style="width:0%;background:var(--gold)"></div></div></div>
           <div class="macro-bar-row"><div class="macro-bar-label"><span class="mn">Water</span><span class="mv" id="mb-water-txt">0 / 3,000ml</span></div><div class="macro-bar-track"><div class="macro-bar-fill" id="mb-water" style="width:0%;background:var(--gold)"></div></div></div>
@@ -718,8 +718,8 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
         <div class="row"><span class="k">Calories (rest)</span><span class="v">~2,300 kcal</span></div>
         <div class="row"><span class="k">Calories (training)</span><span class="v">~2,550 kcal</span></div>
         <div class="row"><span class="k">Calories (hard day)</span><span class="v">~2,700 kcal</span></div>
-        <div class="row"><span class="k">Protein</span><span class="v good">145g / day</span></div>
-        <div class="row"><span class="k">Fat cap</span><span class="v">≤80g</span></div>
+        <div class="row"><span class="k">Protein</span><span class="v good">180g / day</span></div>
+        <div class="row"><span class="k">Fat cap</span><span class="v">≤75g</span></div>
         <div class="row"><span class="k">Water</span><span class="v good">3,000ml (3L)</span></div>
         </div>
       </div>
@@ -794,7 +794,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.type==='rh-th
       <div class="col-6">
         <div class="card">
           <h2>Physique Priorities</h2>
-          <div class="row"><span class="k">1. Core + posture</span><span class="v warn">most of his day is sitting</span></div>
+          <div class="row"><span class="k">1. Core + posture</span><span class="v warn">most of your day is sitting</span></div>
           <div class="row"><span class="k">2. Upper back</span><span class="v">offsets desk posture</span></div>
           <div class="row"><span class="k">3. Chest + shoulders</span><span class="v">general strength focus</span></div>
           <div class="row"><span class="k">4. Legs</span><span class="v">2×/wk, full range</span></div>
@@ -1357,7 +1357,7 @@ const CONFIG = {
   token: '',
 
   baseline: { recovery: 55, hrv: 52, rhr: 60, steps: 8000 },
-  targets: { kcal: 2400, protein: 180, fat: 75, water: 3000 },
+  targets: { kcal: 2550, protein: 180, fat: 75, water: 3000 },
   microTargets: { VitC:90, VitA:900, VitD:15, B12:2.4, Folate:400, Iron:8, Calcium:1000, Magnesium:400, Potassium:3500, Zinc:11, Omega3:1.1 },
   avoidFoods: [
     'Refined sugar',
@@ -1803,6 +1803,7 @@ async function refreshAll() {
   renderStrainRecovery();
   annotateWeek();
   renderSyncStamp();
+  settleLoading();
 }
 
 function renderLiveBadges() {
@@ -1830,6 +1831,26 @@ function nums(rows, key) { return rows.map(function (r) { return parseFloat(r[ke
 function plural(n, word) { return n + ' ' + word + (Number(n) === 1 ? '' : 's'); }
 // 12 to 23 or a leading zero can only be a clock time; 3:00 may be a rest period
 function clock24(v) { return String(v == null ? '' : v).replace(/\b(?:0\d|1[2-9]|2[0-3]):[0-5]\d(?![\d:]|\s*[ap]\.?m)/gi, function (m) { return t12(m); }); }
+// Long dashes typed in the plan sheet show as "to" between numbers, else a plain hyphen. Display only:
+// the rows, the saved keys and anything the client typed are left as they are.
+function plainDash(s) { const d = '[' + String.fromCharCode(8211, 8212) + ']'; return String(s).replace(new RegExp('(\\d)\\s*' + d + '\\s*(?=\\d)', 'g'), '$1 to ').replace(new RegExp('\\s*' + d + '\\s*', 'g'), ' - '); }
+function tidyDashes() {
+  document.querySelectorAll('[id^="cur"], [id^="avoid"]').forEach(function (root) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walk.nextNode())) {
+      if (n.parentElement.closest('.q-answered, .t-reply, .ex-log')) continue;
+      const v = plainDash(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  });
+}
+// The data has arrived: whatever still says loading has nothing to show.
+function settleLoading() {
+  document.querySelectorAll('.v-sub, .pm-sub, .val, #readinessHeadline, #nsState, #perfInsight, #microFocus').forEach(function (el) {
+    const t = el.textContent.trim();
+    if (!/^loading$|^loading (today|insight)|loading(\.\.\.|\u2026)$/i.test(t)) return;
+    el.textContent = el.id === 'readinessHeadline' || el.id === 'nsState' ? 'No recovery data yet' : el.id === 'microFocus' || el.id === 'perfInsight' ? 'Nothing here yet.' : 'no data yet';
+  });
+}
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1974,6 +1995,7 @@ function applyCurated(rows) {
           + '<div class="ex-group-header solo">Priority Work</div>'
           + '<div class="ex-list solo">' + solo.map(exItem).join('') + '</div>';
       }
+      if (!summaryRow && !shared.length && !solo.length) html += '<div class="note">Nothing here yet.</div>';
       card.innerHTML = html;
     });
     // Newly-built exercise rows need their lift-log inputs attached.
@@ -2054,6 +2076,7 @@ function applyCurated(rows) {
       grid.innerHTML = summaryCard + markerCards + drawCard || '<div class="col-12"><div class="card"><div class="note">Nothing here yet.</div></div></div>';
     }
   }
+  tidyDashes();
 }
 
 function renderStaticConfig() {
@@ -2180,7 +2203,7 @@ function renderReadiness() {
     dstate = 'amber';
     headline = 'Recovered. Sleep debt is not.';
     why = 'Recovery ' + Math.round(todayScore) + '% says train, but sleep debt is ' + Math.round(debtNow) + ' min' + (debtRising ? ' and rising' : '') + '. In your data, short sleep is what moves your libido and mood. Train, then get your sleep in.';
-    chips = ['Train as planned', 'Bed 30 min earlier', 'No caffeine after 1pm'];
+    chips = ['Train as planned', 'Bed 30 min earlier', 'No late caffeine'];
   } else if (todayScore >= 67 && hardYesterday) {
     dstate = 'green';
     headline = 'Green light. Second hard day: watch Tuesday.';
