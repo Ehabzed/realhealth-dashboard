@@ -31,4 +31,10 @@ for (const f of ['multi.html', 'index.html']) {
   ok(f + ': a row with no clock time passes through untouched', odd.date === 'yesterday' && odd.time === '');
   ok(f + ': the Session Log prints the local date and time', /const L = workoutLocal\(r\);/.test(html) && /niceDate\(L\.date\)/.test(html) && /t12\(L\.time\)/.test(html) && !/s-date">' \+ niceDate\(r\['Date'\]\)/.test(html));
 }
+// 25 Dec 2026: a session with no time shows the date alone (no dot left hanging), and no date reads month first ('Dec 20')
+for (const f of ['multi.html', 'index.html', 'demo.html']) {
+  const html = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  ok(f + ': no hanging dot when a session has no time', /\((L\.time|r\['Time'\]) \? '&nbsp;· ' \+ t12\(/.test(html));
+  ok(f + ": no date reads month first", !/toLocaleDateString\('en', \{ (weekday: 'short', )?day: 'numeric', month: 'short' \}\)/.test(html));
+}
 console.log('\nALL PASSED (' + n + ')');

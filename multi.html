@@ -2036,7 +2036,7 @@ function renderSessions() {
   if (!rows.length) { container.innerHTML = '<div class="note">No sessions logged yet.</div>'; return; }
   container.innerHTML = rows.map(r => {
     const L = workoutLocal(r);
-    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(L.date).replace(/ /g, '&nbsp;') + '&nbsp;· ' + t12(L.time) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
+    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(L.date).replace(/ /g, '&nbsp;') + (L.time ? '&nbsp;· ' + t12(L.time) : '') + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
   }).join('');
 }
 

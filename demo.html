@@ -2638,7 +2638,7 @@ function renderSessions() {
   const rows = cache.workouts.slice(0,8);
   if (!rows.length) { container.innerHTML = '<div class="note">No sessions logged yet.</div>'; return; }
   container.innerHTML = rows.map(r => {
-    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']).replace(/ /g, '&nbsp;') + '&nbsp;· ' + t12(r['Time']) + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
+    return '<div class="session-row"><div class="s-type">' + r['Activity'] + '</div><div class="s-date">' + niceDate(r['Date']).replace(/ /g, '&nbsp;') + (r['Time'] ? '&nbsp;· ' + t12(r['Time']) : '') + '</div><div class="s-strain">' + parseFloat(r['Strain']).toFixed(1) + '</div><div class="s-meta">' + r['Duration (min)'] + 'min · HR ' + r['Avg HR'] + '/' + r['Max HR'] + '</div></div>';
   }).join('');
 }
 
@@ -2999,7 +2999,7 @@ rhDemoReDate();
 // Curated sections are reviewed weekly: date them to the most recent Sunday.
 if (CONFIG.demo) {
   const sun = new Date(); sun.setDate(sun.getDate() - sun.getDay());
-  const label = 'Reviewed ' + sun.toLocaleDateString('en', { day: 'numeric', month: 'short' });
+  const label = 'Reviewed Sun ' + sun.getDate() + ' ' + sun.toLocaleDateString('en', { month: 'short' });
   ['curReviewed1', 'curReviewed2'].forEach(function (id) {
     const el = document.getElementById(id); if (el) el.textContent = label;
   });
