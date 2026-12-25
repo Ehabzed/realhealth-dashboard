@@ -12,6 +12,7 @@ for (const f of ['multi.html', 'index.html', 'demo.html']) {
   ok(f + ': both bloodwork prep boxes use boldOnly', html.includes("setHTML('curBwOrderPrep', boldOnly(") && html.includes('curBwOrderPrep2">\' + boldOnly('));
   ok(f + ': missing HRV or RHR says so instead of holding at your normal', /\} else if \(missing\.length\) \{[\s\S]{0,300}\} else \{[\s\S]{0,200}holding at your normal/.test(html) && html.includes("'no HRV data today'") && html.includes("'no RHR data yet'"));
   ok(f + ': no HRV is not read as low HRV, and empty sleep consistency or strain say no data', html.includes('const hrvDelta = hrvWeek.length ? avg(hrvWeek) - CONFIG.baseline.hrv : NaN;') && html.includes("setText('perf-consistency', '-')") && html.includes("setText('perf-strain', '-')"));
+  ok(f + ': a steps tile with no data says so, never loading', (html.match(/setText\('sub-steps', 'no steps data yet'\); return;/g) || []).length === 2);
   ok(f + ': no Edit per client tag on the built Next Blood Draw card', !/Next Blood Draw <span[^>]*>edit per client<\/span><\/h2><div class="note note-gold"><span id="curBwOrderPrep2"/.test(html));
   ok(f + ': the protocol clock never wraps and Week of sits left on a phone', /\.pr-clock \{[^}]*white-space: nowrap/.test(html) && /\.top-meta \{ text-align: left; \}/.test(html));
 }

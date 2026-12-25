@@ -2065,12 +2065,12 @@ function renderStaticConfig() {
 
 function renderSteps() {
   const steps = cache.steps;
-  if (!steps.length) return;
+  if (!steps.length) { setText('sub-steps', 'no steps data yet'); return; }
   const today = localISO();
   const todayRow = steps.find(s => s['Date'] === today);
   const latest = todayRow || steps[0];
   const count = latest ? parseInt(latest['Steps']) : null;
-  if (count === null || isNaN(count)) return;
+  if (count === null || isNaN(count)) { setText('sub-steps', 'no steps data yet'); return; }
   setText('val-steps', count.toLocaleString());
   const tile = document.getElementById('tile-steps');
   const goal = CONFIG.baseline.steps || 10000;
